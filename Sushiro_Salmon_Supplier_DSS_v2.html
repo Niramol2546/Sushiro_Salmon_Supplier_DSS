@@ -1,0 +1,2156 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Sushiro Salmon Supplier DSS — ระบบช่วยตัดสินใจเลือกผู้ขายปลาแซลมอน</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Thai:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+  :root {
+    /* Core Brand & Surface */
+    --navy: #0F172A;
+    --navy-2: #1E3A5F;
+    --bg: #F1F5F9;
+    --card: #FFFFFF;
+    --border: #CBD5E1;
+    --border-lt: #E2E8F0;
+    --text: #0F172A;
+    --text-2: #334155;
+    --muted: #64748B;
+
+    /* Semantic Highlight Colors (High Clarity!) */
+    --win: #059669;
+    --win-dk: #047857;
+    --win-lt: #ECFDF5;
+    --win-bd: #6EE7B7;
+
+    --hc: #D97706;       /* Hard Constraints = Prominent Amber */
+    --hc-dk: #B45309;
+    --hc-lt: #FFFBEB;
+    --hc-bd: #FCD34D;
+
+    --wt: #0F766E;       /* Weights & WSM = Rich Teal */
+    --wt-lt: #F0FDFA;
+    --wt-bd: #5EEAD4;
+
+    --input-fg: #1D4ED8; /* Editable Inputs = Clear Blue */
+    --input-bg: #EFF6FF;
+    --input-bd: #60A5FA;
+
+    --fail: #DC2626;     /* Disqualified / Error = Vivid Red */
+    --fail-dk: #991B1B;
+    --fail-lt: #FEF2F2;
+    --fail-bd: #FCA5A5;
+
+    --warn-fg: #92400E;
+    --warn-bg: #FEF3C7;
+    --warn-bd: #FBBF24;
+
+    /* Consistent Supplier Identity Colors (Zero clash with Fail Red / Amber!) */
+    --sup-a: #1D4ED8;    /* Supplier A = Royal Blue */
+    --sup-b: #059669;    /* Supplier B = Emerald Green */
+    --sup-c: #7C3AED;    /* Supplier C = Vivid Purple */
+
+    /* Distinct Criteria Colors (Sliders + Stacked Bar + Weight Strip) */
+    --c-cost: #F06449;   /* Salmon Coral */
+    --c-qual: #0D9488;   /* Teal */
+    --c-deliv: #0EA5E9;  /* Sky Blue */
+    --c-rel: #6366F1;    /* Indigo */
+    --c-svc: #64748B;    /* Slate */
+
+    --shadow-sm: 0 1px 3px rgba(15,23,42,0.06);
+    --shadow: 0 4px 16px rgba(15,23,42,0.07);
+    --shadow-lg: 0 10px 28px rgba(4,120,87,0.22);
+    --radius: 14px;
+  }
+
+  * { box-sizing: border-box; }
+  html, body {
+    margin: 0; padding: 0;
+    font-family: "Noto Sans Thai", "Sukhumvit Set", -apple-system, BlinkMacSystemFont, "Thonburi", "Tahoma", sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    line-height: 1.5;
+    font-size: 14.5px;
+    -webkit-font-smoothing: antialiased;
+  }
+  body.present-mode { font-size: 16px; }
+  body.present-mode .shell { max-width: 1700px; }
+  body.present-mode .hero-winner { font-size: 2.5rem; }
+
+  /* ===== TOPBAR ===== */
+  header.topbar {
+    background: linear-gradient(115deg, #0F172A 0%, #16304B 55%, #0F766E 100%);
+    color: #fff;
+    padding: 15px 24px;
+    box-shadow: 0 4px 16px rgba(15,23,42,0.22);
+  }
+  .topbar-inner {
+    max-width: 1520px;
+    margin: 0 auto;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 14px;
+  }
+  .brand { display: flex; align-items: center; gap: 12px; }
+  .brand-icon {
+    width: 42px; height: 42px;
+    border-radius: 12px;
+    background: linear-gradient(135deg, #F97316 0%, #FB7185 100%);
+    display: grid; place-items: center;
+    font-size: 1.35rem;
+    box-shadow: 0 4px 12px rgba(249,115,22,0.35);
+    flex-shrink: 0;
+  }
+  .brand h1 {
+    margin: 0;
+    font-size: 1.38rem;
+    font-weight: 800;
+    letter-spacing: -0.01em;
+    line-height: 1.2;
+  }
+  .brand p {
+    margin: 2px 0 0;
+    font-size: 0.85rem;
+    color: #CBD5E1;
+  }
+  .topbar-right {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex-wrap: wrap;
+  }
+  .ref-pill {
+    background: rgba(255,255,255,0.13);
+    border: 1px solid rgba(255,255,255,0.26);
+    color: #F8FAFC;
+    font-size: 0.78rem;
+    font-weight: 600;
+    padding: 5px 12px;
+    border-radius: 999px;
+  }
+  .btn-top {
+    background: rgba(255,255,255,0.14);
+    color: #fff;
+    border: 1px solid rgba(255,255,255,0.32);
+    padding: 7px 14px;
+    border-radius: 9px;
+    font-size: 0.82rem;
+    font-weight: 600;
+    font-family: inherit;
+    cursor: pointer;
+    transition: all 0.15s;
+  }
+  .btn-top:hover { background: rgba(255,255,255,0.26); transform: translateY(-1px); }
+  .btn-top.active { background: #F59E0B; border-color: #F59E0B; color: #0F172A; font-weight: 700; }
+
+  /* ===== OUTER SHELL ===== */
+  .shell {
+    max-width: 1520px;
+    margin: 0 auto;
+    padding: 16px 20px 28px;
+  }
+
+  /* ===== COLOR LEGEND + FLOW STRIP ===== */
+  .guide-strip {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    margin-bottom: 12px;
+    padding: 8px 14px;
+    background: #FFFFFF;
+    border: 1px solid var(--border-lt);
+    border-radius: 10px;
+    font-size: 0.81rem;
+    color: var(--text-2);
+    box-shadow: var(--shadow-sm);
+  }
+  .flow-steps { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; font-weight: 700; }
+  .flow-chip {
+    background: #F1F5F9;
+    padding: 3px 10px;
+    border-radius: 999px;
+    color: var(--navy);
+  }
+  .flow-arrow { color: var(--muted); font-weight: 800; }
+  .key-dots { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; font-weight: 600; }
+  .kdot { display: inline-flex; align-items: center; gap: 5px; }
+  .kdot i { width: 10px; height: 10px; border-radius: 3px; display: inline-block; }
+
+  /* ===== SCENARIO CARDS BAR ===== */
+  .scenario-bar {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(170px, 1fr)) auto;
+    gap: 10px;
+    margin-bottom: 16px;
+    align-items: stretch;
+  }
+  @media (max-width: 1080px) {
+    .scenario-bar { grid-template-columns: repeat(2, 1fr); }
+    .btn-reset-card { grid-column: 1 / -1; }
+  }
+  @media (max-width: 560px) {
+    .scenario-bar { grid-template-columns: 1fr; }
+  }
+  .sc-card {
+    background: #FFFFFF;
+    border: 2px solid var(--border-lt);
+    border-radius: 12px;
+    padding: 10px 13px;
+    text-align: left;
+    font-family: inherit;
+    cursor: pointer;
+    box-shadow: var(--shadow-sm);
+    transition: all 0.16s ease;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    gap: 4px;
+  }
+  .sc-card:hover {
+    border-color: var(--wt);
+    transform: translateY(-1px);
+    box-shadow: var(--shadow);
+  }
+  .sc-card-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+  }
+  .sc-name { font-weight: 800; font-size: 0.9rem; color: var(--navy); }
+  .sc-desc { font-size: 0.77rem; color: var(--muted); }
+  .sc-win-badge {
+    font-size: 0.71rem;
+    font-weight: 800;
+    padding: 2px 8px;
+    border-radius: 999px;
+    white-space: nowrap;
+  }
+  .sc-win-a { background: #DBEAFE; color: #1E40AF; }
+  .sc-win-b { background: #D1FAE5; color: #065F46; }
+  .sc-win-c { background: #EDE9FE; color: #5B21B6; }
+  .sc-win-none { background: #FEE2E2; color: #991B1B; }
+
+  .sc-card.active[data-preset="baseline"]  { border-color: var(--sup-b); background: #ECFDF5; box-shadow: 0 4px 12px rgba(5,150,105,0.16); }
+  .sc-card.active[data-preset="costfirst"] { border-color: var(--sup-a); background: #EFF6FF; box-shadow: 0 4px 12px rgba(29,78,216,0.16); }
+  .sc-card.active[data-preset="budgetcap"] { border-color: var(--sup-c); background: #F5F3FF; box-shadow: 0 4px 12px rgba(124,58,237,0.16); }
+  .sc-card.active[data-preset="strictqa"]  { border-color: var(--fail);  background: #FEF2F2; box-shadow: 0 4px 12px rgba(220,38,38,0.16); }
+
+  .btn-reset-card {
+    background: #FFFFFF;
+    border: 2px dashed var(--border);
+    color: var(--text-2);
+    border-radius: 12px;
+    padding: 10px 16px;
+    font-family: inherit;
+    font-size: 0.84rem;
+    font-weight: 700;
+    cursor: pointer;
+    transition: all 0.15s;
+    white-space: nowrap;
+  }
+  .btn-reset-card:hover { border-color: var(--fail); color: var(--fail); background: var(--fail-lt); }
+
+  /* ===== MAIN TWO-COLUMN LAYOUT ===== */
+  .workspace {
+    display: grid;
+    grid-template-columns: 365px 1fr;
+    gap: 18px;
+    align-items: start;
+  }
+  @media (max-width: 1100px) {
+    .workspace { grid-template-columns: 1fr; }
+    aside.controls-col { position: static !important; }
+  }
+  aside.controls-col { position: sticky; top: 14px; }
+
+  /* ===== CARDS WITH COLORED HEADERS ===== */
+  .panel {
+    background: var(--card);
+    border: 1px solid var(--border-lt);
+    border-radius: var(--radius);
+    box-shadow: var(--shadow);
+    overflow: hidden;
+    margin-bottom: 15px;
+  }
+  .panel:last-child { margin-bottom: 0; }
+  .panel-head {
+    padding: 11px 16px;
+    color: #fff;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+  }
+  .panel-head h2 {
+    margin: 0;
+    font-size: 0.96rem;
+    font-weight: 800;
+    display: flex;
+    align-items: center;
+    gap: 7px;
+  }
+  .panel-head.amber { background: linear-gradient(120deg, #B45309 0%, #D97706 100%); }
+  .panel-head.teal  { background: linear-gradient(120deg, #0F766E 0%, #0D9488 100%); }
+  .head-pill {
+    font-size: 0.7rem;
+    font-weight: 700;
+    padding: 2px 9px;
+    border-radius: 999px;
+    background: rgba(255,255,255,0.22);
+    color: #fff;
+    white-space: nowrap;
+  }
+  .panel-body { padding: 14px 16px; }
+
+  /* ===== CONTROL ROWS (Spacious 2-line design!) ===== */
+  .ctrl { margin-bottom: 13px; }
+  .ctrl:last-child { margin-bottom: 0; }
+  .ctrl-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    margin-bottom: 5px;
+  }
+  .ctrl-label-wrap { display: flex; flex-direction: column; min-width: 0; }
+  .ctrl-label {
+    font-size: 0.87rem;
+    font-weight: 700;
+    color: var(--navy);
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    flex-wrap: wrap;
+  }
+  .ctrl-sub { font-size: 0.73rem; color: var(--muted); }
+  .c-dot { width: 10px; height: 10px; border-radius: 50%; display: inline-block; flex-shrink: 0; }
+
+  .dir-badge {
+    font-size: 0.68rem;
+    font-weight: 700;
+    padding: 1px 6px;
+    border-radius: 5px;
+    white-space: nowrap;
+  }
+  .dir-low  { background: #FFEDD5; color: #C2410C; }
+  .dir-high { background: #DCFCE7; color: #166534; }
+
+  .ctrl-right {
+    display: flex;
+    align-items: center;
+    gap: 5px;
+    flex-shrink: 0;
+  }
+  .num-box {
+    width: 78px;
+    padding: 4px 8px;
+    background: var(--input-bg);
+    border: 1.5px solid var(--input-bd);
+    color: var(--input-fg);
+    border-radius: 8px;
+    font-size: 0.88rem;
+    font-weight: 800;
+    text-align: right;
+    font-family: inherit;
+    font-variant-numeric: tabular-nums;
+  }
+  .num-box:focus { outline: none; border-color: var(--input-fg); background: #fff; box-shadow: 0 0 0 3px rgba(29,78,216,0.15); }
+  .num-box.w-box { width: 58px; }
+  .unit { font-size: 0.76rem; font-weight: 600; color: var(--muted); min-width: 24px; }
+  .pct-pill {
+    font-size: 0.76rem;
+    font-weight: 800;
+    color: #fff;
+    padding: 2px 7px;
+    border-radius: 6px;
+    min-width: 48px;
+    text-align: center;
+    font-variant-numeric: tabular-nums;
+  }
+
+  input[type="range"] {
+    width: 100%;
+    height: 7px;
+    border-radius: 99px;
+    cursor: pointer;
+    margin: 0;
+  }
+  .rng-hc { accent-color: var(--hc); }
+  .rng-cost { accent-color: var(--c-cost); }
+  .rng-qual { accent-color: var(--c-qual); }
+  .rng-deliv { accent-color: var(--c-deliv); }
+  .rng-rel { accent-color: var(--c-rel); }
+  .rng-svc { accent-color: var(--c-svc); }
+
+  /* Live Weight Split Bar inside Weights card */
+  .wt-strip-wrap { margin-bottom: 14px; }
+  .wt-strip {
+    height: 16px;
+    border-radius: 999px;
+    overflow: hidden;
+    display: flex;
+    background: #E2E8F0;
+    border: 1px solid #CBD5E1;
+  }
+  .wt-seg { height: 100%; transition: width 0.2s ease; }
+  .wt-strip-cap {
+    display: flex;
+    justify-content: space-between;
+    font-size: 0.72rem;
+    color: var(--muted);
+    margin-top: 4px;
+    font-weight: 600;
+  }
+
+  .sum-banner {
+    margin-top: 12px;
+    padding: 9px 12px;
+    border-radius: 10px;
+    font-size: 0.84rem;
+    font-weight: 700;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    border: 1.5px solid transparent;
+  }
+  .sum-ok   { background: var(--win-lt); color: var(--win-dk); border-color: var(--win-bd); }
+  .sum-warn { background: var(--warn-bg); color: var(--warn-fg); border-color: var(--warn-bd); }
+  .sum-err  { background: var(--fail-lt); color: var(--fail-dk); border-color: var(--fail-bd); }
+
+  /* Collapsible Supplier Editor */
+  details.raw-box summary {
+    padding: 11px 16px;
+    background: linear-gradient(120deg, #1E293B 0%, #334155 100%);
+    color: #fff;
+    font-weight: 700;
+    font-size: 0.88rem;
+    cursor: pointer;
+    list-style: none;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+  details.raw-box summary::-webkit-details-marker { display: none; }
+  details.raw-box summary::after { content: "▾ แก้ไข"; font-size: 0.74rem; background: rgba(255,255,255,0.18); padding: 2px 8px; border-radius: 99px; }
+  details.raw-box[open] summary::after { content: "▴ พับเก็บ"; }
+  .raw-table { width: 100%; border-collapse: collapse; margin-top: 8px; font-size: 0.8rem; }
+  .raw-table th, .raw-table td { padding: 6px 4px; border-bottom: 1px solid var(--border-lt); text-align: center; }
+  .raw-table th:first-child, .raw-table td:first-child { text-align: left; font-weight: 600; }
+  .raw-table input {
+    width: 60px; padding: 4px 5px;
+    border: 1.5px solid var(--input-bd);
+    background: var(--input-bg);
+    color: var(--input-fg);
+    border-radius: 6px;
+    text-align: right;
+    font-weight: 700;
+    font-family: inherit;
+    font-size: 0.8rem;
+  }
+  .sup-th-a { color: var(--sup-a); font-weight: 800; }
+  .sup-th-b { color: var(--sup-b); font-weight: 800; }
+  .sup-th-c { color: var(--sup-c); font-weight: 800; }
+
+  /* ===== HERO WINNER BANNER (STAR OF THE SHOW!) ===== */
+  .hero {
+    border-radius: 16px;
+    padding: 20px 24px;
+    margin-bottom: 16px;
+    color: #fff;
+    background: linear-gradient(125deg, #065F46 0%, #059669 55%, #0D9488 100%);
+    box-shadow: var(--shadow-lg);
+    display: grid;
+    grid-template-columns: 1.45fr 1fr;
+    gap: 18px;
+    align-items: center;
+    transition: background 0.25s ease;
+  }
+  .hero.is-sup-a { background: linear-gradient(125deg, #1E3A8A 0%, #1D4ED8 55%, #2563EB 100%); box-shadow: 0 10px 28px rgba(29,78,216,0.24); }
+  .hero.is-sup-c { background: linear-gradient(125deg, #4C1D95 0%, #6D28D9 55%, #7C3AED 100%); box-shadow: 0 10px 28px rgba(109,40,217,0.24); }
+  .hero.no-winner, .hero.is-error {
+    background: linear-gradient(125deg, #7F1D1D 0%, #B91C1C 55%, #DC2626 100%);
+    box-shadow: 0 10px 28px rgba(185,28,28,0.26);
+  }
+  @media (max-width: 820px) { .hero { grid-template-columns: 1fr; } }
+
+  .hero-kicker-row { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-bottom: 6px; }
+  .hero-tag {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    background: #FDE68A;
+    color: #78350F;
+    font-size: 0.78rem;
+    font-weight: 800;
+    padding: 3px 11px;
+    border-radius: 999px;
+  }
+  .hero.no-winner .hero-tag, .hero.is-error .hero-tag { background: #FEE2E2; color: #991B1B; }
+  .input-status-chip {
+    font-size: 0.74rem;
+    font-weight: 800;
+    padding: 3px 10px;
+    border-radius: 999px;
+    background: rgba(255,255,255,0.2);
+    border: 1px solid rgba(255,255,255,0.4);
+    color: #fff;
+  }
+  .input-status-chip.warn { background: #FEF3C7; color: #92400E; border-color: #FBBF24; }
+  .input-status-chip.err  { background: #FFFFFF; color: #B91C1C; border-color: #FCA5A5; }
+
+  .hero-winner {
+    margin: 0 0 6px;
+    font-size: 2.2rem;
+    font-weight: 800;
+    line-height: 1.15;
+    letter-spacing: -0.02em;
+  }
+  .hero-reason {
+    margin: 0;
+    font-size: 0.94rem;
+    color: rgba(255,255,255,0.95);
+    font-weight: 500;
+  }
+  .hero-alert {
+    margin-top: 9px;
+    display: inline-block;
+    background: rgba(15,23,42,0.28);
+    border: 1px solid rgba(253,224,71,0.8);
+    color: #FEF08A;
+    font-size: 0.82rem;
+    font-weight: 700;
+    padding: 5px 11px;
+    border-radius: 9px;
+  }
+
+  .hero-kpis {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 10px;
+  }
+  .kpi-card {
+    background: rgba(255,255,255,0.96);
+    color: var(--navy);
+    border-radius: 12px;
+    padding: 12px 10px;
+    text-align: center;
+    box-shadow: 0 4px 10px rgba(0,0,0,0.12);
+  }
+  .kpi-card .k-lbl { font-size: 0.72rem; font-weight: 700; color: var(--muted); }
+  .kpi-card .k-val { font-size: 1.38rem; font-weight: 800; line-height: 1.2; margin-top: 2px; font-variant-numeric: tabular-nums; }
+  .kpi-card .k-sub { font-size: 0.7rem; color: var(--muted); margin-top: 1px; font-weight: 600; }
+  .k-val.c-green { color: var(--win-dk); }
+  .k-val.c-blue  { color: var(--sup-a); }
+  .k-val.c-purple { color: var(--sup-c); }
+  .k-val.c-red { color: var(--fail); }
+
+  /* ===== CHARTS ROW ===== */
+  .charts-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 16px;
+    margin-bottom: 16px;
+  }
+  @media (max-width: 900px) { .charts-grid { grid-template-columns: 1fr; } }
+  .chart-card {
+    background: var(--card);
+    border: 1px solid var(--border-lt);
+    border-radius: var(--radius);
+    box-shadow: var(--shadow);
+    padding: 15px 18px;
+  }
+  .chart-head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    margin-bottom: 8px;
+    padding-bottom: 8px;
+    border-bottom: 2px solid #F1F5F9;
+  }
+  .chart-head h3 { margin: 0; font-size: 0.96rem; font-weight: 800; color: var(--navy); }
+  .chart-head p  { margin: 1px 0 0; font-size: 0.75rem; color: var(--muted); }
+  .toggle-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 0.76rem;
+    font-weight: 700;
+    color: var(--text-2);
+    background: #F1F5F9;
+    padding: 4px 10px;
+    border-radius: 999px;
+    cursor: pointer;
+    user-select: none;
+  }
+  .toggle-pill input { accent-color: var(--win); cursor: pointer; margin: 0; }
+  .legend-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px 12px;
+    margin-top: 8px;
+    padding-top: 8px;
+    border-top: 1px dashed var(--border-lt);
+    font-size: 0.76rem;
+    font-weight: 600;
+    color: var(--text-2);
+  }
+  .leg { display: inline-flex; align-items: center; gap: 5px; }
+  .leg i { width: 11px; height: 11px; border-radius: 3px; display: inline-block; }
+
+  /* ===== SEGMENTED TABS ===== */
+  .tab-card {
+    background: var(--card);
+    border: 1px solid var(--border-lt);
+    border-radius: var(--radius);
+    box-shadow: var(--shadow);
+    padding: 14px 18px 18px;
+  }
+  .tabs-bar {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    background: #E2E8F0;
+    padding: 5px;
+    border-radius: 12px;
+    margin-bottom: 16px;
+  }
+  .tab-btn {
+    flex: 1 1 auto;
+    background: transparent;
+    border: none;
+    padding: 9px 13px;
+    border-radius: 9px;
+    font-size: 0.85rem;
+    font-weight: 700;
+    color: var(--text-2);
+    cursor: pointer;
+    font-family: inherit;
+    transition: all 0.15s;
+    white-space: nowrap;
+  }
+  .tab-btn:hover { color: var(--navy); background: rgba(255,255,255,0.55); }
+  .tab-btn.active {
+    background: #FFFFFF;
+    color: var(--wt);
+    box-shadow: 0 2px 6px rgba(15,23,42,0.1);
+  }
+  .tab-panel { display: none; }
+  .tab-panel.active { display: block; }
+
+  /* ===== TABLES ===== */
+  .tbl-wrap { overflow-x: auto; border-radius: 10px; border: 1px solid var(--border-lt); }
+  table.clean {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 0.86rem;
+  }
+  table.clean th {
+    background: var(--navy);
+    color: #fff;
+    font-weight: 700;
+    padding: 10px 10px;
+    text-align: center;
+    white-space: nowrap;
+    line-height: 1.3;
+  }
+  table.clean th small { display: block; font-size: 0.7rem; font-weight: 500; color: #CBD5E1; margin-top: 2px; }
+  table.clean th:first-child { text-align: left; }
+  table.clean td {
+    padding: 11px 10px;
+    border-bottom: 1px solid var(--border-lt);
+    text-align: center;
+    vertical-align: middle;
+  }
+  table.clean tr:last-child td { border-bottom: none; }
+  table.clean td:first-child { text-align: left; }
+  table.clean tbody tr:nth-child(even) { background: #F8FAFC; }
+  table.clean tbody tr.row-winner { background: #ECFDF5 !important; }
+  table.clean tbody tr.row-winner td:first-child { border-left: 4px solid var(--win); }
+  table.clean tbody tr.row-fail { background: #FEF2F2 !important; color: #64748B; }
+  table.clean tbody tr.row-fail td:first-child { border-left: 4px solid var(--fail); }
+
+  .sup-cell { display: flex; align-items: center; gap: 9px; }
+  .sup-avatar {
+    width: 30px; height: 30px;
+    border-radius: 9px;
+    color: #fff;
+    font-weight: 800;
+    font-size: 0.9rem;
+    display: grid; place-items: center;
+    flex-shrink: 0;
+  }
+  .sup-name-txt { font-weight: 800; color: var(--navy); font-size: 0.9rem; }
+  .sup-sub-txt { font-size: 0.73rem; color: var(--muted); }
+  .num-main { font-weight: 800; font-variant-numeric: tabular-nums; color: var(--navy); }
+  .num-sub  { font-size: 0.72rem; color: var(--muted); display: block; font-variant-numeric: tabular-nums; }
+  .num-r { text-align: right !important; font-variant-numeric: tabular-nums; }
+
+  .score-bar-mini {
+    height: 6px; width: 76px;
+    background: #E2E8F0; border-radius: 99px;
+    overflow: hidden; margin: 4px auto 0;
+  }
+  .score-bar-mini div { height: 100%; border-radius: 99px; }
+
+  .pill {
+    display: inline-block;
+    padding: 3px 9px;
+    border-radius: 999px;
+    font-size: 0.74rem;
+    font-weight: 800;
+    white-space: nowrap;
+  }
+  .p-pass { background: #DCFCE7; color: #166534; }
+  .p-fail { background: #FEE2E2; color: #991B1B; }
+  .p-warn { background: #FEF3C7; color: #92400E; }
+  .p-rank1 { background: linear-gradient(135deg, #F59E0B, #D97706); color: #fff; font-size: 0.8rem; padding: 4px 11px; box-shadow: 0 2px 6px rgba(217,119,6,0.3); }
+  .p-rank { background: #E2E8F0; color: #334155; }
+  .p-a { background: #DBEAFE; color: #1E40AF; }
+  .p-b { background: #D1FAE5; color: #065F46; }
+  .p-c { background: #EDE9FE; color: #5B21B6; }
+
+  .note-strip {
+    margin-top: 12px;
+    padding: 10px 14px;
+    border-radius: 10px;
+    background: var(--hc-lt);
+    border-left: 4px solid var(--hc);
+    font-size: 0.82rem;
+    color: #78350F;
+    font-weight: 500;
+  }
+
+  /* ===== TAB 2: MATH ===== */
+  .formula-hero {
+    background: var(--wt-lt);
+    border: 1.5px solid var(--wt-bd);
+    border-radius: 12px;
+    padding: 11px 16px;
+    margin-bottom: 14px;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    font-size: 0.88rem;
+    color: var(--navy);
+  }
+  .formula-eq {
+    font-weight: 800;
+    color: var(--wt);
+    font-size: 1rem;
+    background: #fff;
+    padding: 5px 12px;
+    border-radius: 8px;
+    border: 1px solid var(--wt-bd);
+  }
+  .math-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+  @media (max-width: 960px) { .math-grid { grid-template-columns: 1fr; } }
+  .sub-title { margin: 0 0 8px; font-size: 0.9rem; font-weight: 800; color: var(--navy); }
+  .best-cell { background: #CCFBF1 !important; color: #0F766E !important; font-weight: 800; }
+
+  /* ===== TAB 3: SENSITIVITY ===== */
+  .sens-grid { display: grid; grid-template-columns: 1.3fr 1fr; gap: 16px; align-items: start; }
+  @media (max-width: 960px) { .sens-grid { grid-template-columns: 1fr; } }
+  .callout-cross {
+    margin-top: 12px;
+    padding: 12px 14px;
+    background: #FFFBEB;
+    border: 1.5px solid #FCD34D;
+    border-left: 5px solid #D97706;
+    border-radius: 10px;
+    font-size: 0.83rem;
+    color: #451A03;
+  }
+  .quick-jumps { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 9px; }
+  .btn-jump {
+    background: #fff;
+    border: 1.5px solid #D97706;
+    color: #B45309;
+    padding: 4px 10px;
+    border-radius: 999px;
+    font-size: 0.76rem;
+    font-weight: 800;
+    font-family: inherit;
+    cursor: pointer;
+  }
+  .btn-jump:hover { background: #D97706; color: #fff; }
+
+  /* ===== TAB 4: SCENARIO LOG ===== */
+  .action-bar { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 12px; }
+  .btn-act {
+    background: var(--wt); color: #fff; border: none;
+    padding: 8px 14px; border-radius: 9px;
+    font-size: 0.82rem; font-weight: 700; font-family: inherit; cursor: pointer;
+  }
+  .btn-act:hover { background: #0D5E58; }
+  .btn-act.sec { background: #fff; color: var(--navy); border: 1.5px solid var(--border); }
+  .btn-act.sec:hover { background: #F1F5F9; }
+  .btn-act.del { background: #fff; color: var(--fail); border: 1.5px solid var(--fail-bd); }
+  .btn-act.del:hover { background: var(--fail-lt); }
+  .btn-load {
+    background: var(--input-bg); color: var(--input-fg);
+    border: 1px solid var(--input-bd);
+    padding: 4px 10px; border-radius: 7px;
+    font-size: 0.76rem; font-weight: 800; cursor: pointer; font-family: inherit;
+  }
+  .btn-load:hover { background: var(--input-fg); color: #fff; }
+
+  /* ===== TAB 5: DECISION CANVAS (6 BOXES) ===== */
+  .canvas-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; }
+  @media (max-width: 960px) { .canvas-grid { grid-template-columns: 1fr; } }
+  .cv-box {
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    overflow: hidden;
+    background: #fff;
+    display: flex;
+    flex-direction: column;
+    box-shadow: var(--shadow-sm);
+  }
+  .cv-head { color: #fff; padding: 10px 14px; font-weight: 800; font-size: 0.94rem; }
+  .cv-sub { background: #F1F5F9; padding: 4px 14px; font-size: 0.7rem; font-weight: 800; letter-spacing: 0.04em; color: var(--text-2); border-bottom: 1px solid var(--border-lt); }
+  .cv-body { padding: 12px 14px; font-size: 0.84rem; color: var(--text-2); flex: 1; }
+  .cv-body ul { margin: 0; padding-left: 16px; }
+  .cv-body li { margin-bottom: 5px; }
+  .cv-hi {
+    margin-top: 10px;
+    padding: 8px 11px;
+    border-radius: 8px;
+    background: #ECFDF5;
+    border: 1px solid #6EE7B7;
+    color: #065F46;
+    font-weight: 800;
+    font-size: 0.84rem;
+  }
+  .cv-hi.warn { background: #FEF2F2; border-color: #FCA5A5; color: #991B1B; }
+
+  /* ===== FOOTER & TOAST ===== */
+  footer {
+    max-width: 1520px;
+    margin: 0 auto 22px;
+    padding: 0 20px;
+    font-size: 0.78rem;
+    color: var(--muted);
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    gap: 8px;
+  }
+  #toast {
+    position: fixed; bottom: 22px; right: 22px;
+    background: var(--navy); color: #fff;
+    padding: 10px 16px; border-radius: 10px;
+    font-size: 0.84rem; font-weight: 700;
+    box-shadow: 0 8px 24px rgba(15,23,42,0.28);
+    opacity: 0; transform: translateY(12px);
+    transition: all 0.25s ease; pointer-events: none; z-index: 99;
+  }
+  #toast.show { opacity: 1; transform: translateY(0); }
+
+  /* ===== PRINT / PDF ===== */
+  @media print {
+    body { background: #fff; font-size: 11.5px; }
+    .topbar-right, .guide-strip, .scenario-bar, .action-bar, .toggle-pill, details.raw-box, .quick-jumps { display: none !important; }
+    .workspace { grid-template-columns: 1fr; }
+    aside.controls-col { position: static; }
+    .hero, .chart-card, .panel, .tab-card { box-shadow: none; break-inside: avoid; }
+    .tab-panel { display: block !important; margin-top: 14px; }
+    .tabs-bar { display: none; }
+  }
+</style>
+</head>
+<body>
+
+<header class="topbar">
+  <div class="topbar-inner">
+    <div class="brand">
+      <div class="brand-icon" aria-hidden="true">🍣</div>
+      <div>
+        <h1>Sushiro Salmon Supplier DSS</h1>
+        <p>ระบบสนับสนุนการตัดสินใจเลือกผู้ขายปลาแซลมอนสด • Weighted Sum Model (WSM) + ข้อบังคับ</p>
+      </div>
+    </div>
+    <div class="topbar-right">
+      <span class="ref-pill">เชื่อมครั้งที่ 1: กรณีบริหารสต็อกวัตถุดิบ</span>
+      <button type="button" class="btn-top" id="btnPresent">ขยายโหมดนำเสนอ</button>
+      <button type="button" class="btn-top" onclick="window.print()">พิมพ์ / PDF</button>
+    </div>
+  </div>
+</header>
+
+<div class="shell">
+  <!-- QUICK FLOW + COLOR KEY -->
+  <div class="guide-strip">
+    <div class="flow-steps">
+      <span class="flow-chip">① เลือกสถานการณ์ / ปรับช่องสีฟ้า</span>
+      <span class="flow-arrow">→</span>
+      <span class="flow-chip">② ดูผู้ชนะบนการ์ดใหญ่ด้านบน</span>
+      <span class="flow-arrow">→</span>
+      <span class="flow-chip">③ เช็กเหตุผลและกราฟด้านล่าง</span>
+    </div>
+    <div class="key-dots">
+      <span class="kdot"><i style="background:var(--input-fg);"></i>ช่องสีฟ้า = ปรับได้</span>
+      <span class="kdot"><i style="background:var(--win);"></i>สีเขียว = ผ่าน / ชนะ</span>
+      <span class="kdot"><i style="background:var(--hc);"></i>สีส้ม = ด่านบังคับ / เตือน</span>
+      <span class="kdot"><i style="background:var(--fail);"></i>สีแดง = ไม่ผ่าน / ผิดพลาด</span>
+    </div>
+  </div>
+
+  <!-- 4 PROMINENT SCENARIO CARDS -->
+  <div class="scenario-bar">
+    <button type="button" class="sc-card active" data-preset="baseline">
+      <div class="sc-card-top">
+        <span class="sc-name">1. ปกติ (Baseline)</span>
+        <span class="sc-win-badge sc-win-b" id="badge-baseline">B ชนะ</span>
+      </div>
+      <span class="sc-desc">งบ ฿50,000 • ทุน 30% / สด 30%</span>
+    </button>
+
+    <button type="button" class="sc-card" data-preset="costfirst">
+      <div class="sc-card-top">
+        <span class="sc-name">2. เน้นลดต้นทุน (Cost-first)</span>
+        <span class="sc-win-badge sc-win-a" id="badge-costfirst">A ชนะ</span>
+      </div>
+      <span class="sc-desc">ดันน้ำหนักต้นทุนเป็น 70%</span>
+    </button>
+
+    <button type="button" class="sc-card" data-preset="budgetcap">
+      <div class="sc-card-top">
+        <span class="sc-name">3. ลดงบประมาณ (Budget cap)</span>
+        <span class="sc-win-badge sc-win-c" id="badge-budgetcap">C ชนะ</span>
+      </div>
+      <span class="sc-desc">บีบงบเหลือ ฿46,000 (B ตกด่าน)</span>
+    </button>
+
+    <button type="button" class="sc-card" data-preset="strictqa">
+      <div class="sc-card-top">
+        <span class="sc-name">4. เข้มงวดความสด (Strict QA)</span>
+        <span class="sc-win-badge sc-win-none" id="badge-strictqa">ไม่ผ่าน</span>
+      </div>
+      <span class="sc-desc">บังคับความสด ≥ 99%</span>
+    </button>
+
+    <button type="button" class="btn-reset-card" id="btnReset">↺ คืนค่าเริ่มต้น</button>
+  </div>
+
+  <!-- TWO-COLUMN WORKSPACE -->
+  <div class="workspace">
+    <!-- LEFT: STICKY CONTROLS -->
+    <aside class="controls-col">
+      <!-- ① Hard Constraints (Amber Accent) -->
+      <section class="panel">
+        <div class="panel-head amber">
+          <h2>① ข้อบังคับ (Hard Constraints)</h2>
+          <span class="head-pill">ตกข้อเดียวคัดออก</span>
+        </div>
+        <div class="panel-body">
+          <div class="ctrl">
+            <div class="ctrl-top">
+              <div class="ctrl-label-wrap">
+                <span class="ctrl-label">ปริมาณสั่งซื้อ</span>
+                <span class="ctrl-sub">ใช้คูณราคาต่อ กก.</span>
+              </div>
+              <div class="ctrl-right">
+                <input type="number" class="num-box" id="numQty" min="1" max="1000" step="5" value="100">
+                <span class="unit">กก.</span>
+              </div>
+            </div>
+            <input type="range" class="rng-hc" id="rngQty" min="10" max="300" step="5" value="100">
+          </div>
+
+          <div class="ctrl">
+            <div class="ctrl-top">
+              <div class="ctrl-label-wrap">
+                <span class="ctrl-label">งบประมาณรวมสูงสุด</span>
+                <span class="ctrl-sub" id="subBudgetFmt">ไม่เกิน ฿50,000</span>
+              </div>
+              <div class="ctrl-right">
+                <input type="number" class="num-box" id="numBudget" min="0" max="500000" step="1000" value="50000">
+                <span class="unit">บาท</span>
+              </div>
+            </div>
+            <input type="range" class="rng-hc" id="rngBudget" min="30000" max="100000" step="1000" value="50000">
+          </div>
+
+          <div class="ctrl">
+            <div class="ctrl-top">
+              <div class="ctrl-label-wrap">
+                <span class="ctrl-label">ความสด / คุณภาพขั้นต่ำ</span>
+                <span class="ctrl-sub">ล็อตผ่านตรวจเกรดซาชิมิ</span>
+              </div>
+              <div class="ctrl-right">
+                <input type="number" class="num-box w-box" id="numMinQ" min="0" max="100" step="1" value="85">
+                <span class="unit">%</span>
+              </div>
+            </div>
+            <input type="range" class="rng-hc" id="rngMinQ" min="70" max="100" step="1" value="85">
+          </div>
+
+          <div class="ctrl">
+            <div class="ctrl-top">
+              <div class="ctrl-label-wrap">
+                <span class="ctrl-label">การส่งตรงเวลาขั้นต่ำ</span>
+                <span class="ctrl-sub">ส่งทันก่อนร้านเปิด</span>
+              </div>
+              <div class="ctrl-right">
+                <input type="number" class="num-box w-box" id="numMinD" min="0" max="100" step="1" value="80">
+                <span class="unit">%</span>
+              </div>
+            </div>
+            <input type="range" class="rng-hc" id="rngMinD" min="60" max="100" step="1" value="80">
+          </div>
+        </div>
+      </section>
+
+      <!-- ② Weights (Teal Accent + Live Split Bar) -->
+      <section class="panel">
+        <div class="panel-head teal">
+          <h2>② น้ำหนักความสำคัญ (Weights)</h2>
+          <span class="head-pill">แบ่ง 100 คะแนน</span>
+        </div>
+        <div class="panel-body">
+          <div class="wt-strip-wrap">
+            <div class="wt-strip" id="wtStrip" title="สัดส่วนน้ำหนักทั้ง 5 เกณฑ์">
+              <div class="wt-seg" id="segC" style="background:var(--c-cost);width:30%;"></div>
+              <div class="wt-seg" id="segQ" style="background:var(--c-qual);width:30%;"></div>
+              <div class="wt-seg" id="segD" style="background:var(--c-deliv);width:20%;"></div>
+              <div class="wt-seg" id="segR" style="background:var(--c-rel);width:10%;"></div>
+              <div class="wt-seg" id="segS" style="background:var(--c-svc);width:10%;"></div>
+            </div>
+            <div class="wt-strip-cap">
+              <span>แถบสัดส่วนปัจจุบัน</span>
+              <span>รวมหารเป็น 100% ให้อัตโนมัติ</span>
+            </div>
+          </div>
+
+          <div class="ctrl">
+            <div class="ctrl-top">
+              <span class="ctrl-label"><i class="c-dot" style="background:var(--c-cost);"></i>Cost (ต้นทุน) <span class="dir-badge dir-low">ต่ำดี ↓</span></span>
+              <div class="ctrl-right">
+                <input type="number" class="num-box w-box" id="numWC" min="0" max="100" step="1" value="30">
+                <span class="pct-pill" id="pctWC" style="background:var(--c-cost);">30.0%</span>
+              </div>
+            </div>
+            <input type="range" class="rng-cost" id="rngWC" min="0" max="100" step="1" value="30">
+          </div>
+
+          <div class="ctrl">
+            <div class="ctrl-top">
+              <span class="ctrl-label"><i class="c-dot" style="background:var(--c-qual);"></i>Quality (ความสด) <span class="dir-badge dir-high">สูงดี ↑</span></span>
+              <div class="ctrl-right">
+                <input type="number" class="num-box w-box" id="numWQ" min="0" max="100" step="1" value="30">
+                <span class="pct-pill" id="pctWQ" style="background:var(--c-qual);">30.0%</span>
+              </div>
+            </div>
+            <input type="range" class="rng-qual" id="rngWQ" min="0" max="100" step="1" value="30">
+          </div>
+
+          <div class="ctrl">
+            <div class="ctrl-top">
+              <span class="ctrl-label"><i class="c-dot" style="background:var(--c-deliv);"></i>Delivery (ส่งตรงเวลา) <span class="dir-badge dir-high">สูงดี ↑</span></span>
+              <div class="ctrl-right">
+                <input type="number" class="num-box w-box" id="numWD" min="0" max="100" step="1" value="20">
+                <span class="pct-pill" id="pctWD" style="background:var(--c-deliv);">20.0%</span>
+              </div>
+            </div>
+            <input type="range" class="rng-deliv" id="rngWD" min="0" max="100" step="1" value="20">
+          </div>
+
+          <div class="ctrl">
+            <div class="ctrl-top">
+              <span class="ctrl-label"><i class="c-dot" style="background:var(--c-rel);"></i>Reliability (น่าเชื่อถือ) <span class="dir-badge dir-high">สูงดี ↑</span></span>
+              <div class="ctrl-right">
+                <input type="number" class="num-box w-box" id="numWR" min="0" max="100" step="1" value="10">
+                <span class="pct-pill" id="pctWR" style="background:var(--c-rel);">10.0%</span>
+              </div>
+            </div>
+            <input type="range" class="rng-rel" id="rngWR" min="0" max="100" step="1" value="10">
+          </div>
+
+          <div class="ctrl">
+            <div class="ctrl-top">
+              <span class="ctrl-label"><i class="c-dot" style="background:var(--c-svc);"></i>Service (บริการ/เคลม) <span class="dir-badge dir-high">สูงดี ↑</span></span>
+              <div class="ctrl-right">
+                <input type="number" class="num-box w-box" id="numWS" min="0" max="100" step="1" value="10">
+                <span class="pct-pill" id="pctWS" style="background:var(--c-svc);">10.0%</span>
+              </div>
+            </div>
+            <input type="range" class="rng-svc" id="rngWS" min="0" max="100" step="1" value="10">
+          </div>
+
+          <div class="sum-banner sum-ok" id="sumPill">
+            <span>ผลรวมน้ำหนักดิบ</span>
+            <span id="sumTxt">100 ✓ (ครบ 100%)</span>
+          </div>
+        </div>
+      </section>
+
+      <!-- ③ Collapsible Raw Data Editor -->
+      <section class="panel">
+        <details class="raw-box">
+          <summary>③ แก้ข้อมูลดิบ Supplier (A / B / C)</summary>
+          <div class="panel-body">
+            <p style="font-size:0.75rem;color:var(--muted);margin:0;">ใช้จำลองคำถามเช่น “ถ้า Supplier C ขึ้นราคาเป็น 480 บาท/กก. ผลจะเปลี่ยนไหม?”</p>
+            <table class="raw-table">
+              <thead>
+                <tr>
+                  <th>เกณฑ์</th>
+                  <th class="sup-th-a">A</th>
+                  <th class="sup-th-b">B</th>
+                  <th class="sup-th-c">C</th>
+                </tr>
+              </thead>
+              <tbody id="rawEditorBody"></tbody>
+            </table>
+          </div>
+        </details>
+      </section>
+    </aside>
+
+    <!-- RIGHT: PROMINENT RESULTS + VISUALS + TABS -->
+    <main>
+      <!-- BOLD HERO WINNER BANNER -->
+      <section class="hero" id="heroBox">
+        <div>
+          <div class="hero-kicker-row">
+            <span class="hero-tag" id="heroTag">★ อันดับ 1 — แนะนำให้เลือก</span>
+            <span class="input-status-chip" id="inputChip">✓ Input Check: OK</span>
+          </div>
+          <h2 class="hero-winner" id="heroWinner">Supplier B</h2>
+          <p class="hero-reason" id="heroReason">ผ่านทุกข้อบังคับ • เด่นด้านความสด 98% และส่งตรงเวลา 96%</p>
+          <div id="heroAlertWrap"></div>
+        </div>
+        <div class="hero-kpis">
+          <div class="kpi-card">
+            <div class="k-lbl">คะแนนผู้ชนะ</div>
+            <div class="k-val c-green" id="kpiScore">94.00</div>
+            <div class="k-sub">เต็ม 100 คะแนน</div>
+          </div>
+          <div class="kpi-card">
+            <div class="k-lbl">ผ่านข้อบังคับ</div>
+            <div class="k-val" id="kpiFeas">3 / 3</div>
+            <div class="k-sub">รายที่จัดอันดับได้</div>
+          </div>
+          <div class="kpi-card">
+            <div class="k-lbl">ต้นทุนรวม</div>
+            <div class="k-val" id="kpiCost">฿50,000</div>
+            <div class="k-sub" id="kpiQtySub">สำหรับ 100 กก.</div>
+          </div>
+        </div>
+      </section>
+
+      <!-- TWO LARGE READABLE CHARTS -->
+      <div class="charts-grid">
+        <div class="chart-card">
+          <div class="chart-head">
+            <div>
+              <h3>เปรียบเทียบคะแนนรวม WSM</h3>
+              <p>สีประจำผู้ขาย • แท่งแดงจาง = ไม่ผ่านข้อบังคับ</p>
+            </div>
+            <label class="toggle-pill">
+              <input type="checkbox" id="chkFeasOnly">
+              ซ่อนรายที่ตกด่าน
+            </label>
+          </div>
+          <div id="chartRankWrap"></div>
+          <div class="legend-row">
+            <span class="leg"><i style="background:var(--sup-a);"></i>Supplier A (ถูกสุด)</span>
+            <span class="leg"><i style="background:var(--sup-b);"></i>Supplier B (คุณภาพ)</span>
+            <span class="leg"><i style="background:var(--sup-c);"></i>Supplier C (สมดุล)</span>
+            <span class="leg"><i style="background:#FECACA;border:1px solid #DC2626;"></i>ไม่ผ่านข้อบังคับ</span>
+          </div>
+        </div>
+
+        <div class="chart-card">
+          <div class="chart-head">
+            <div>
+              <h3>คะแนนนี้มาจากเกณฑ์ไหนบ้าง?</h3>
+              <p>คะแนนถ่วงน้ำหนัก (w × r × 100) แยกตามสีเกณฑ์</p>
+            </div>
+          </div>
+          <div id="chartStackWrap"></div>
+          <div class="legend-row">
+            <span class="leg"><i style="background:var(--c-cost);"></i>ต้นทุน</span>
+            <span class="leg"><i style="background:var(--c-qual);"></i>ความสด</span>
+            <span class="leg"><i style="background:var(--c-deliv);"></i>ส่งตรงเวลา</span>
+            <span class="leg"><i style="background:var(--c-rel);"></i>น่าเชื่อถือ</span>
+            <span class="leg"><i style="background:var(--c-svc);"></i>บริการ</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- SEGMENTED TABS -->
+      <section class="tab-card">
+        <div class="tabs-bar" role="tablist">
+          <button type="button" class="tab-btn active" data-tab="summary">① สรุป &amp; คัดกรอง</button>
+          <button type="button" class="tab-btn" data-tab="math">② ขั้นตอนคำนวณ WSM</button>
+          <button type="button" class="tab-btn" data-tab="sens">③ กราฟความไว (Sensitivity)</button>
+          <button type="button" class="tab-btn" data-tab="log">④ บันทึกสถานการณ์ (Log)</button>
+          <button type="button" class="tab-btn" data-tab="canvas">⑤ Decision Canvas (6 ช่อง)</button>
+        </div>
+
+        <!-- TAB 1: SUMMARY & SCREENING -->
+        <div class="tab-panel active" id="tab-summary">
+          <div class="tbl-wrap">
+            <table class="clean">
+              <thead>
+                <tr>
+                  <th>ผู้ขาย (Supplier)</th>
+                  <th>ต้นทุนรวม<small>ราคาต่อ กก.</small></th>
+                  <th id="thBudget">ผ่านงบ?<small>≤ ฿50,000</small></th>
+                  <th id="thQual">ความสด (Q)<small>≥ 85%</small></th>
+                  <th id="thDeliv">ส่งตรงเวลา (D)<small>≥ 80%</small></th>
+                  <th>คะแนน WSM<small>เต็ม 100</small></th>
+                  <th>ผ่านทุกข้อ?</th>
+                  <th>อันดับ</th>
+                  <th>สรุปเหตุผล</th>
+                </tr>
+              </thead>
+              <tbody id="summaryTbody"></tbody>
+            </table>
+          </div>
+          <div class="note-strip">
+            <strong>หลักการสำคัญ:</strong> คะแนนสูงแค่ไหนก็ชดเชยการตกข้อบังคับไม่ได้ — ต้อง <strong>ผ่านครบทั้ง 3 ด่าน</strong> (งบประมาณ, ความสด, ส่งตรงเวลา) จึงจะถูกนำมาจัดอันดับ
+          </div>
+        </div>
+
+        <!-- TAB 2: WSM MATH -->
+        <div class="tab-panel" id="tab-math">
+          <div class="formula-hero">
+            <span><strong>วิธีคำนวณ WSM:</strong> แปลงทุกเกณฑ์เป็นสเกล 0–1 (ค่าดีสุดได้ 1.0000) แล้วคูณน้ำหนักและบวกรวมกัน</span>
+            <span class="formula-eq">Score = Σ(w × r) × 100</span>
+          </div>
+          <div class="math-grid">
+            <div>
+              <h4 class="sub-title">ขั้น A: ค่ามาตรฐาน Normalization (r, สเกล 0–1)</h4>
+              <div class="tbl-wrap">
+                <table class="clean">
+                  <thead>
+                    <tr>
+                      <th>เกณฑ์</th>
+                      <th>สูตร</th>
+                      <th>A (r)</th>
+                      <th>B (r)</th>
+                      <th>C (r)</th>
+                    </tr>
+                  </thead>
+                  <tbody id="normTbody"></tbody>
+                </table>
+              </div>
+            </div>
+            <div>
+              <h4 class="sub-title">ขั้น B: คะแนนถ่วงน้ำหนัก (w × r) และผลรวม</h4>
+              <div class="tbl-wrap">
+                <table class="clean">
+                  <thead>
+                    <tr>
+                      <th>เกณฑ์</th>
+                      <th>w (%)</th>
+                      <th>A</th>
+                      <th>B</th>
+                      <th>C</th>
+                    </tr>
+                  </thead>
+                  <tbody id="wrTbody"></tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- TAB 3: SENSITIVITY -->
+        <div class="tab-panel" id="tab-sens">
+          <div class="sens-grid">
+            <div>
+              <h4 class="sub-title">กราฟเส้นเมื่อปรับน้ำหนัก Cost จาก 30% → 70%</h4>
+              <div id="chartSensWrap" style="border:1px solid var(--border-lt);border-radius:10px;padding:8px;background:#fff;"></div>
+              <div class="legend-row">
+                <span class="leg"><i style="background:var(--sup-a);"></i>Supplier A</span>
+                <span class="leg"><i style="background:var(--sup-b);"></i>Supplier B</span>
+                <span class="leg"><i style="background:var(--sup-c);"></i>Supplier C</span>
+                <span class="leg"><i style="background:#D97706;"></i>ตำแหน่ง Cost ปัจจุบัน</span>
+              </div>
+            </div>
+            <div>
+              <h4 class="sub-title">ตารางสรุปทุก 10% (คงสัดส่วนเกณฑ์อื่น)</h4>
+              <div class="tbl-wrap">
+                <table class="clean">
+                  <thead>
+                    <tr>
+                      <th>Cost wt</th>
+                      <th>A</th>
+                      <th>B</th>
+                      <th>C</th>
+                      <th>อันดับ 1</th>
+                    </tr>
+                  </thead>
+                  <tbody id="sensTbody"></tbody>
+                </table>
+              </div>
+              <div class="callout-cross" id="sensCallout"></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- TAB 4: SCENARIO LOG -->
+        <div class="tab-panel" id="tab-log">
+          <div class="action-bar">
+            <button type="button" class="btn-act" id="btnLogCurrent">+ บันทึกค่าปัจจุบันลงตาราง</button>
+            <button type="button" class="btn-act sec" id="btnCopyTSV">คัดลอกวาง Excel / Sheets</button>
+            <button type="button" class="btn-act sec" id="btnExportCSV">ดาวน์โหลด CSV</button>
+            <button type="button" class="btn-act del" id="btnClearCustom">ล้างแถวที่เพิ่มเอง</button>
+          </div>
+          <div class="tbl-wrap">
+            <table class="clean">
+              <thead>
+                <tr>
+                  <th>สถานการณ์</th>
+                  <th>ปริมาณ</th>
+                  <th>งบ (฿)</th>
+                  <th>ขั้นต่ำ Q / D</th>
+                  <th>น้ำหนัก C/Q/D/R/S</th>
+                  <th>A</th>
+                  <th>B</th>
+                  <th>C</th>
+                  <th>ผู้ชนะ</th>
+                  <th>ใช้งาน</th>
+                </tr>
+              </thead>
+              <tbody id="logTbody"></tbody>
+            </table>
+          </div>
+        </div>
+
+        <!-- TAB 5: DECISION CANVAS -->
+        <div class="tab-panel" id="tab-canvas">
+          <div class="canvas-grid">
+            <div class="cv-box">
+              <div class="cv-head" style="background:#0F766E;">① ปัญหาและผู้ตัดสินใจ</div>
+              <div class="cv-sub">PROBLEM · OWNER</div>
+              <div class="cv-body">
+                <ul>
+                  <li><strong>เชื่อมครั้งที่ 1 (Sushiro):</strong> ข้อมูลออเดอร์ Tablet + POS → BI/Dashboard พบแซลมอนขายดีและสต็อกต่ำ</li>
+                  <li><strong>ปัญหา:</strong> สั่งแซลมอนสดเกรดซาชิมิ หากดูแค่ราคาถูกอาจได้ปลาไม่สดหรือส่งช้า</li>
+                  <li><strong>ผู้อนุมัติ:</strong> ผู้จัดการสาขา / ผู้จัดการจัดซื้อกลาง</li>
+                  <li><strong>ผู้ให้ข้อมูล:</strong> ฝ่าย QA (ความสด) และฝ่ายการเงิน (งบ)</li>
+                </ul>
+              </div>
+            </div>
+
+            <div class="cv-box">
+              <div class="cv-head" style="background:#1D4ED8;">② ข้อมูลและ KPI</div>
+              <div class="cv-sub">DATA · KPI (5 เกณฑ์ · ดึงสด)</div>
+              <div class="cv-body" id="cvDataBody"></div>
+            </div>
+
+            <div class="cv-box">
+              <div class="cv-head" style="background:#D97706;">③ ข้อบังคับ (ด่านกรอง)</div>
+              <div class="cv-sub">HARD CONSTRAINTS (ค่าปัจจุบัน)</div>
+              <div class="cv-body" id="cvConstBody"></div>
+            </div>
+
+            <div class="cv-box">
+              <div class="cv-head" style="background:#0D9488;">④ เกณฑ์และน้ำหนัก (WSM)</div>
+              <div class="cv-sub">CRITERIA · WEIGHTS (ค่าปัจจุบัน)</div>
+              <div class="cv-body" id="cvWeightBody"></div>
+            </div>
+
+            <div class="cv-box">
+              <div class="cv-head" style="background:#059669;">⑤ ทางเลือกและอันดับ</div>
+              <div class="cv-sub">ALTERNATIVES · RANKING (สด)</div>
+              <div class="cv-body" id="cvRankBody"></div>
+            </div>
+
+            <div class="cv-box">
+              <div class="cv-head" style="background:#0F172A;">⑥ ข้อเสนอ ความไว และติดตาม</div>
+              <div class="cv-sub">SENSITIVITY · DECISION · RISKS</div>
+              <div class="cv-body">
+                <ul>
+                  <li><strong>ข้อเสนอ (Baseline):</strong> เลือก Supplier B (94.00) เด่นความสดและส่งตรงเวลา ในงบ ฿50,000</li>
+                  <li><strong>จุดเปลี่ยนสำคัญ:</strong> เน้นทุน 70% → A (94.44) • ลดงบ ฿46,000 → C (91.36) • Q≥99% → ไม่มีรายผ่าน</li>
+                  <li><strong>ความไว:</strong> <span id="cvSensNote">Cost 47%→C, ≥48%→A</span></li>
+                  <li><strong>ตรวจเพิ่มก่อนสั่งจริง:</strong> ค่าขนส่งเย็น, จำนวนล็อต KPI, กำลังผลิตต่อเนื่อง และพื้นที่ตู้แช่สาขา</li>
+                </ul>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
+</div>
+
+<footer>
+  <span>หมายเหตุ: ชื่อผู้ขาย ราคา และคะแนนทั้งหมดเป็น <strong>ข้อมูลจำลองเพื่อการศึกษา</strong> ไม่ใช่ข้อมูลจริงของบริษัท Sushiro</span>
+  <span>DSS ช่วยจัดระบบและอธิบายเหตุผล — แต่ผู้จัดการ/ผู้บริหารยังเป็นผู้รับผิดชอบการตัดสินใจ</span>
+</footer>
+
+<div id="toast"></div>
+
+<script>
+(function() {
+  'use strict';
+
+  const DEFAULT_SUPPLIERS = {
+    A: { key: 'A', name: 'Supplier A', label: 'เน้นราคาถูก', cost: 400, quality: 85, delivery: 82, reliability: 7, service: 6, color: '#1D4ED8', pill: 'p-a' },
+    B: { key: 'B', name: 'Supplier B', label: 'เน้นคุณภาพ', cost: 500, quality: 98, delivery: 96, reliability: 9, service: 9, color: '#059669', pill: 'p-b' },
+    C: { key: 'C', name: 'Supplier C', label: 'สมดุลคุ้มค่า', cost: 450, quality: 92, delivery: 90, reliability: 8, service: 8, color: '#7C3AED', pill: 'p-c' }
+  };
+
+  const CRITERIA = [
+    { key: 'cost',        short: 'ต้นทุน',     th: 'Cost (ต้นทุน)',                unit: 'บาท/กก.', dir: 'ต่ำดี ↓', isMin: true,  formula: 'MIN ÷ ราคา', color: '#F06449', inputStep: 10 },
+    { key: 'quality',     short: 'ความสด',     th: 'Quality (ความสด/คุณภาพ)',      unit: '%',       dir: 'สูงดี ↑', isMin: false, formula: 'ค่า ÷ MAX',  color: '#0D9488', inputStep: 1 },
+    { key: 'delivery',    short: 'ส่งตรงเวลา', th: 'Delivery (ส่งตรงเวลา)',        unit: '%',       dir: 'สูงดี ↑', isMin: false, formula: 'ค่า ÷ MAX',  color: '#0EA5E9', inputStep: 1 },
+    { key: 'reliability', short: 'น่าเชื่อถือ', th: 'Reliability (ความน่าเชื่อถือ)', unit: '0–10',  dir: 'สูงดี ↑', isMin: false, formula: 'ค่า ÷ MAX',  color: '#6366F1', inputStep: 0.5 },
+    { key: 'service',     short: 'บริการ',     th: 'Service (บริการ/การเคลม)',    unit: '0–10',    dir: 'สูงดี ↑', isMin: false, formula: 'ค่า ÷ MAX',  color: '#64748B', inputStep: 0.5 }
+  ];
+
+  const PRESETS = {
+    baseline:  { name: '1. ปกติ (Baseline)',           qty: 100, budget: 50000, minQ: 85, minD: 80, w: { cost: 30, quality: 30, delivery: 20, reliability: 10, service: 10 } },
+    costfirst: { name: '2. เน้นต้นทุน (Cost-first)',   qty: 100, budget: 50000, minQ: 85, minD: 80, w: { cost: 70, quality: 10, delivery: 10, reliability: 5,  service: 5 } },
+    budgetcap: { name: '3. ลดงบ (Budget cap)',         qty: 100, budget: 46000, minQ: 85, minD: 80, w: { cost: 30, quality: 30, delivery: 20, reliability: 10, service: 10 } },
+    strictqa:  { name: '4. เข้มงวดความสด (Strict QA)', qty: 100, budget: 50000, minQ: 99, minD: 80, w: { cost: 30, quality: 30, delivery: 20, reliability: 10, service: 10 } }
+  };
+
+  let state = {
+    qty: 100, budget: 50000, minQ: 85, minD: 80,
+    w: { cost: 30, quality: 30, delivery: 20, reliability: 10, service: 10 },
+    suppliers: JSON.parse(JSON.stringify(DEFAULT_SUPPLIERS)),
+    activePreset: 'baseline',
+    feasOnly: false,
+    customLogs: []
+  };
+
+  const STANDARD_LOGS = ['baseline', 'costfirst', 'budgetcap', 'strictqa'].map(k => ({
+    isStd: true,
+    presetKey: k,
+    label: PRESETS[k].name,
+    qty: PRESETS[k].qty,
+    budget: PRESETS[k].budget,
+    minQ: PRESETS[k].minQ,
+    minD: PRESETS[k].minD,
+    w: { ...PRESETS[k].w },
+    suppliers: JSON.parse(JSON.stringify(DEFAULT_SUPPLIERS))
+  }));
+
+  function esc(str) {
+    return String(str).replace(/[&<>"']/g, m => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]));
+  }
+  function fmtInt(n) { return Math.round(n).toLocaleString('th-TH'); }
+  function fmt2(n) { return Number(n).toFixed(2); }
+  function fmt4(n) { return Number(n).toFixed(4); }
+
+  function toast(msg) {
+    const el = document.getElementById('toast');
+    el.textContent = msg;
+    el.classList.add('show');
+    clearTimeout(toast._t);
+    toast._t = setTimeout(() => el.classList.remove('show'), 2200);
+  }
+
+  // Exact parity validation with Excel v2 (`Lesson2_MCDM_Simulator_New.xlsx` rules)
+  function evaluateModel(wObj, qty, budget, minQ, minD, supObj) {
+    const keys = ['A', 'B', 'C'];
+    const wVals = CRITERIA.map(c => wObj[c.key]);
+    const rawSum = wVals.reduce((a, b) => a + b, 0);
+
+    const numsValid = [qty, budget, minQ, minD, ...wVals].every(v => typeof v === 'number' && !isNaN(v)) &&
+      keys.every(k => CRITERIA.every(c => typeof supObj[k][c.key] === 'number' && !isNaN(supObj[k][c.key])));
+
+    const rangeValid = numsValid &&
+      qty > 0 && budget >= 0 &&
+      minQ >= 0 && minQ <= 100 &&
+      minD >= 0 && minD <= 100 &&
+      Math.min(...wVals) >= 0 && rawSum > 0 &&
+      keys.every(k => supObj[k].cost > 0) &&
+      keys.every(k => supObj[k].quality >= 0 && supObj[k].quality <= 100) &&
+      keys.every(k => supObj[k].delivery >= 0 && supObj[k].delivery <= 100) &&
+      keys.every(k => supObj[k].reliability >= 0 && supObj[k].reliability <= 10) &&
+      keys.every(k => supObj[k].service >= 0 && supObj[k].service <= 10);
+
+    const status = !rangeValid ? 'ERROR' : (Math.abs(rawSum - 100) > 1e-4 ? 'WARN' : 'OK');
+
+    const wn = {};
+    CRITERIA.forEach(c => { wn[c.key] = (rawSum > 0 && !isNaN(wObj[c.key])) ? wObj[c.key] / rawSum : 0; });
+
+    const best = {};
+    CRITERIA.forEach(c => {
+      const vals = keys.map(k => supObj[k][c.key]);
+      best[c.key] = c.isMin ? Math.min(...vals) : Math.max(...vals);
+    });
+
+    const out = {};
+    keys.forEach(k => {
+      const d = supObj[k];
+      const norm = {};
+      const wr = {};
+      let S = 0;
+      CRITERIA.forEach(c => {
+        const val = d[c.key];
+        norm[c.key] = c.isMin ? (val > 0 ? best[c.key] / val : 0) : (best[c.key] > 0 ? val / best[c.key] : 0);
+        wr[c.key] = wn[c.key] * norm[c.key];
+        S += wr[c.key];
+      });
+      const score = status === 'ERROR' ? 0 : S * 100;
+      const totalCost = qty * d.cost;
+      const passBudget = totalCost <= budget;
+      const passQ = d.quality >= minQ;
+      const passD = d.delivery >= minD;
+      const gaps = [];
+      if (!passBudget) gaps.push(`เกินงบ ฿${fmtInt(totalCost - budget)}`);
+      if (!passQ) gaps.push(`ความสดขาด ${(minQ - d.quality).toFixed(0)}%`);
+      if (!passD) gaps.push(`ส่งช้ากว่าเกณฑ์ ${(minD - d.delivery).toFixed(0)}%`);
+      const feasible = (status !== 'ERROR') && passBudget && passQ && passD;
+      out[k] = {
+        key: k, name: d.name, data: d, norm, wr, S, score,
+        totalCost, passBudget, passQ, passD, feasible, gaps,
+        reason: status === 'ERROR' ? 'ตรวจข้อมูลนำเข้า' : (feasible ? 'ผ่านครบทุกข้อ' : gaps.join(', '))
+      };
+    });
+
+    keys.forEach(k => {
+      if (!out[k].feasible) { out[k].rank = null; return; }
+      let higher = 0;
+      keys.forEach(o => {
+        if (out[o].feasible && out[o].score > out[k].score + 1e-5) higher++;
+      });
+      out[k].rank = 1 + higher;
+    });
+
+    const winners = keys.filter(k => out[k].rank === 1);
+    const feasCount = keys.filter(k => out[k].feasible).length;
+    return { status, rawSum, wn, best, out, winners, feasCount };
+  }
+
+  function updateScenarioBadges() {
+    ['baseline', 'costfirst', 'budgetcap', 'strictqa'].forEach(k => {
+      const p = PRESETS[k];
+      const r = evaluateModel(p.w, p.qty, p.budget, p.minQ, p.minD, state.suppliers);
+      const el = document.getElementById('badge-' + k);
+      if (r.status === 'ERROR') {
+        el.textContent = 'ผิดพลาด'; el.className = 'sc-win-badge sc-win-none';
+      } else if (!r.winners.length) {
+        el.textContent = 'ไม่ผ่าน'; el.className = 'sc-win-badge sc-win-none';
+      } else if (r.winners.length > 1) {
+        el.textContent = r.winners.join('/') + ' เสมอ'; el.className = 'sc-win-badge sc-win-b';
+      } else {
+        const w = r.winners[0];
+        el.textContent = w + ' ชนะ';
+        el.className = 'sc-win-badge sc-win-' + w.toLowerCase();
+      }
+    });
+  }
+
+  function buildRawEditor() {
+    const tbody = document.getElementById('rawEditorBody');
+    tbody.innerHTML = CRITERIA.map(c => `
+      <tr>
+        <td><i class="c-dot" style="background:${c.color};width:8px;height:8px;margin-right:4px;"></i>${c.short} <span style="font-weight:400;color:var(--muted);font-size:0.7rem;">(${c.unit})</span></td>
+        ${['A','B','C'].map(k => `
+          <td><input type="number" step="${c.inputStep}" min="0" value="${state.suppliers[k][c.key]}" data-sup="${k}" data-crit="${c.key}"></td>
+        `).join('')}
+      </tr>
+    `).join('');
+    tbody.querySelectorAll('input').forEach(inp => {
+      inp.addEventListener('input', e => {
+        const k = e.target.dataset.sup;
+        const ck = e.target.dataset.crit;
+        const v = e.target.value === '' ? NaN : parseFloat(e.target.value);
+        state.suppliers[k][ck] = v;
+        state.activePreset = null;
+        render();
+      });
+    });
+  }
+
+  function bindPair(rngId, numId, onChange) {
+    const r = document.getElementById(rngId);
+    const n = document.getElementById(numId);
+    r.addEventListener('input', () => { n.value = r.value; onChange(parseFloat(r.value)); });
+    n.addEventListener('input', () => {
+      const v = n.value === '' ? NaN : parseFloat(n.value);
+      if (!isNaN(v)) {
+        r.value = Math.min(Math.max(v, parseFloat(r.min)), parseFloat(r.max));
+      }
+      onChange(v);
+    });
+  }
+
+  function syncInputsFromState() {
+    [['rngQty','numQty',state.qty], ['rngBudget','numBudget',state.budget], ['rngMinQ','numMinQ',state.minQ], ['rngMinD','numMinD',state.minD],
+     ['rngWC','numWC',state.w.cost], ['rngWQ','numWQ',state.w.quality], ['rngWD','numWD',state.w.delivery], ['rngWR','numWR',state.w.reliability], ['rngWS','numWS',state.w.service]
+    ].forEach(([ri, ni, val]) => {
+      const r = document.getElementById(ri);
+      document.getElementById(ni).value = isNaN(val) ? '' : val;
+      if (!isNaN(val)) r.value = Math.min(Math.max(val, parseFloat(r.min)), parseFloat(r.max));
+    });
+    buildRawEditor();
+  }
+
+  function renderRankChart(res) {
+    const wrap = document.getElementById('chartRankWrap');
+    if (res.status === 'ERROR') {
+      wrap.innerHTML = '<div style="padding:40px 12px;text-align:center;color:var(--fail-dk);font-weight:800;background:var(--fail-lt);border-radius:10px;border:1px solid var(--fail-bd);">โปรดตรวจสอบตัวเลขในช่องสีฟ้า (พบค่าว่าง ติดลบ หรือเกินช่วง)</div>';
+      return;
+    }
+    const items = ['A','B','C'].map(k => res.out[k]).filter(x => !state.feasOnly || x.feasible);
+    if (!items.length) {
+      wrap.innerHTML = '<div style="padding:40px 12px;text-align:center;color:var(--fail-dk);font-weight:800;background:var(--fail-lt);border-radius:10px;border:1px solid var(--fail-bd);">ไม่มี Supplier ที่ผ่านข้อบังคับ — ลองเพิ่มงบหรือผ่อนเกณฑ์ขั้นต่ำ</div>';
+      return;
+    }
+    const W = 500, rowH = 62, topPad = 14, leftPad = 108, rightPad = 102;
+    const H = topPad + items.length * rowH + 26;
+    const plotW = W - leftPad - rightPad;
+
+    let svg = `<svg viewBox="0 0 ${W} ${H}" width="100%" style="display:block;max-height:228px;">`;
+    [0, 25, 50, 75, 100].forEach(t => {
+      const x = leftPad + (t / 100) * plotW;
+      svg += `<line x1="${x}" y1="${topPad}" x2="${x}" y2="${topPad + items.length * rowH}" stroke="#E2E8F0" stroke-width="1.2"/>`;
+      svg += `<text x="${x}" y="${H - 5}" text-anchor="middle" font-size="11.5" font-weight="600" fill="#64748B">${t}</text>`;
+    });
+
+    items.forEach((it, idx) => {
+      const y = topPad + idx * rowH + 10;
+      const barH = 38;
+      const w = Math.max(0, Math.min(100, it.score)) / 100 * plotW;
+      const barFill = !it.feasible ? '#FECACA' : it.data.color;
+      const stroke = !it.feasible ? '#DC2626' : (it.rank === 1 ? '#F59E0B' : 'none');
+      const strokeW = !it.feasible ? 1.8 : (it.rank === 1 ? 3 : 0);
+
+      svg += `<text x="${leftPad - 10}" y="${y + 17}" text-anchor="end" font-size="13.5" font-weight="800" fill="${it.feasible ? '#0F172A' : '#991B1B'}">${esc(it.name)}</text>`;
+      svg += `<text x="${leftPad - 10}" y="${y + 32}" text-anchor="end" font-size="11" font-weight="600" fill="#64748B">฿${fmtInt(it.totalCost)}</text>`;
+      svg += `<rect x="${leftPad}" y="${y}" width="${w}" height="${barH}" rx="8" fill="${barFill}" stroke="${stroke}" stroke-width="${strokeW}" ${!it.feasible ? 'stroke-dasharray="5,3"' : ''}/>`;
+
+      const rightX = leftPad + w + 9;
+      if (it.feasible) {
+        const badge = it.rank === 1 ? `★ #1` : `#${it.rank}`;
+        svg += `<text x="${rightX}" y="${y + 17}" font-size="14" font-weight="800" fill="${it.rank === 1 ? '#047857' : '#0F172A'}">${fmt2(it.score)}</text>`;
+        svg += `<text x="${rightX}" y="${y + 32}" font-size="11" font-weight="800" fill="${it.rank === 1 ? '#D97706' : '#64748B'}">${badge}</text>`;
+      } else {
+        svg += `<text x="${rightX}" y="${y + 17}" font-size="13.5" font-weight="800" fill="#DC2626">${fmt2(it.score)}</text>`;
+        svg += `<text x="${rightX}" y="${y + 32}" font-size="11" font-weight="800" fill="#DC2626">✗ ตกด่าน</text>`;
+      }
+    });
+    svg += `</svg>`;
+    wrap.innerHTML = svg;
+  }
+
+  function renderStackChart(res) {
+    const wrap = document.getElementById('chartStackWrap');
+    if (res.status === 'ERROR') {
+      wrap.innerHTML = '<div style="padding:40px 12px;text-align:center;color:var(--fail-dk);font-weight:800;background:var(--fail-lt);border-radius:10px;border:1px solid var(--fail-bd);">รอแก้ไขข้อมูลนำเข้าให้ถูกต้องก่อนคำนวณ</div>';
+      return;
+    }
+    const items = ['A','B','C'].map(k => res.out[k]);
+    const W = 500, rowH = 62, topPad = 14, leftPad = 100, rightPad = 62;
+    const H = topPad + items.length * rowH + 26;
+    const plotW = W - leftPad - rightPad;
+
+    let svg = `<svg viewBox="0 0 ${W} ${H}" width="100%" style="display:block;max-height:228px;">`;
+    let defs = '<defs>';
+    items.forEach((it, idx) => {
+      const y = topPad + idx * rowH + 10;
+      const barH = 38;
+      const totalW = Math.max(0, Math.min(100, it.score)) / 100 * plotW;
+      defs += `<clipPath id="clipStack${idx}"><rect x="${leftPad}" y="${y}" width="${Math.max(1, totalW)}" height="${barH}" rx="7"/></clipPath>`;
+    });
+    defs += '</defs>';
+    svg += defs;
+
+    [0, 25, 50, 75, 100].forEach(t => {
+      const x = leftPad + (t / 100) * plotW;
+      svg += `<line x1="${x}" y1="${topPad}" x2="${x}" y2="${topPad + items.length * rowH}" stroke="#E2E8F0" stroke-width="1.2"/>`;
+      svg += `<text x="${x}" y="${H - 5}" text-anchor="middle" font-size="11.5" font-weight="600" fill="#64748B">${t}</text>`;
+    });
+
+    items.forEach((it, idx) => {
+      const y = topPad + idx * rowH + 10;
+      const barH = 38;
+      let curX = leftPad;
+      svg += `<text x="${leftPad - 10}" y="${y + 24}" text-anchor="end" font-size="13.5" font-weight="800" fill="#0F172A">${esc(it.name)}</text>`;
+      svg += `<g clip-path="url(#clipStack${idx})">`;
+      CRITERIA.forEach(c => {
+        const pts = it.wr[c.key] * 100;
+        const segW = Math.max(0, pts) / 100 * plotW;
+        if (segW > 0.3) {
+          svg += `<rect x="${curX}" y="${y}" width="${segW + 0.4}" height="${barH}" fill="${c.color}"><title>${c.th}: ${fmt2(pts)} คะแนน</title></rect>`;
+          if (segW >= 29) {
+            svg += `<text x="${curX + segW / 2}" y="${y + 24}" text-anchor="middle" font-size="11.5" font-weight="800" fill="#fff">${pts.toFixed(1)}</text>`;
+          }
+        }
+        curX += segW;
+      });
+      svg += `</g>`;
+      svg += `<text x="${curX + 8}" y="${y + 24}" font-size="13.5" font-weight="800" fill="#0F172A">${fmt2(it.score)}</text>`;
+    });
+    svg += `</svg>`;
+    wrap.innerHTML = svg;
+  }
+
+  function renderSensitivity(res) {
+    const wrap = document.getElementById('chartSensWrap');
+    const ncSum = (isNaN(state.w.quality)?0:state.w.quality) + (isNaN(state.w.delivery)?0:state.w.delivery) +
+                  (isNaN(state.w.reliability)?0:state.w.reliability) + (isNaN(state.w.service)?0:state.w.service);
+    const ratio = ncSum > 0
+      ? { quality: state.w.quality/ncSum, delivery: state.w.delivery/ncSum, reliability: state.w.reliability/ncSum, service: state.w.service/ncSum }
+      : { quality: 30/70, delivery: 20/70, reliability: 10/70, service: 10/70 };
+
+    const pts = [];
+    for (let cw = 30; cw <= 70; cw++) {
+      const rem = 100 - cw;
+      const wTest = {
+        cost: cw,
+        quality: rem * ratio.quality,
+        delivery: rem * ratio.delivery,
+        reliability: rem * ratio.reliability,
+        service: rem * ratio.service
+      };
+      const r = evaluateModel(wTest, 100, 1e9, 0, 0, state.suppliers);
+      if (r.status === 'ERROR') {
+        wrap.innerHTML = '<div style="padding:32px;text-align:center;color:var(--fail-dk);font-weight:700;">แก้ไขข้อมูล Supplier ให้ถูกต้องก่อนแสดงกราฟความไว</div>';
+        return;
+      }
+      const best = ['A','B','C'].reduce((m, k) => r.out[k].score > r.out[m].score + 1e-9 ? k : m, 'A');
+      pts.push({ cw, A: r.out.A.score, B: r.out.B.score, C: r.out.C.score, win: best });
+    }
+
+    const shifts = [];
+    for (let i = 1; i < pts.length; i++) {
+      if (pts[i].win !== pts[i - 1].win) shifts.push({ cw: pts[i].cw, from: pts[i - 1].win, to: pts[i].win, pt: pts[i] });
+    }
+
+    const minY = Math.floor(Math.min(...pts.flatMap(p => [p.A, p.B, p.C])) - 1);
+    const maxY = Math.ceil(Math.max(...pts.flatMap(p => [p.A, p.B, p.C])) + 1);
+    const W = 560, H = 285, padL = 44, padR = 28, padT = 26, padB = 36;
+    const pW = W - padL - padR, pH = H - padT - padB;
+    const xOf = cw => padL + ((cw - 30) / 40) * pW;
+    const yOf = val => padT + ((maxY - val) / (maxY - minY || 1)) * pH;
+
+    let svg = `<svg viewBox="0 0 ${W} ${H}" width="100%" style="display:block;">`;
+    const stepY = Math.max(1, Math.round((maxY - minY) / 5));
+    for (let yv = minY; yv <= maxY; yv += stepY) {
+      const y = yOf(yv);
+      svg += `<line x1="${padL}" y1="${y}" x2="${W - padR}" y2="${y}" stroke="#E2E8F0" stroke-width="1"/>`;
+      svg += `<text x="${padL - 8}" y="${y + 4}" text-anchor="end" font-size="11.5" font-weight="600" fill="#64748B">${yv}</text>`;
+    }
+    [30, 40, 50, 60, 70].forEach(cw => {
+      const x = xOf(cw);
+      svg += `<line x1="${x}" y1="${padT}" x2="${x}" y2="${H - padB}" stroke="#F1F5F9" stroke-width="1"/>`;
+      svg += `<text x="${x}" y="${H - 12}" text-anchor="middle" font-size="11.5" font-weight="700" fill="#475569">${cw}%</text>`;
+    });
+
+    shifts.forEach((sh, idx) => {
+      const x = xOf(sh.cw);
+      svg += `<line x1="${x}" y1="${padT}" x2="${x}" y2="${H - padB}" stroke="#94A3B8" stroke-dasharray="4,3" stroke-width="1.4"/>`;
+      svg += `<text x="${x}" y="${idx % 2 === 0 ? padT - 7 : padT + 13}" text-anchor="middle" font-size="10.5" font-weight="800" fill="#334155">${sh.cw}%→${sh.to}</text>`;
+    });
+
+    [['A','#1D4ED8'], ['B','#059669'], ['C','#7C3AED']].forEach(([k, clr]) => {
+      const d = pts.map((p, i) => `${i === 0 ? 'M' : 'L'}${xOf(p.cw).toFixed(1)},${yOf(p[k]).toFixed(1)}`).join(' ');
+      svg += `<path d="${d}" fill="none" stroke="${clr}" stroke-width="3" stroke-linejoin="round"/>`;
+      const last = pts[pts.length - 1];
+      svg += `<circle cx="${xOf(last.cw)}" cy="${yOf(last[k])}" r="4" fill="${clr}"/>`;
+      svg += `<text x="${xOf(last.cw) + 7}" y="${yOf(last[k]) + 4}" font-size="12" font-weight="800" fill="${clr}">${k}</text>`;
+    });
+
+    const curCostPct = res.wn.cost * 100;
+    if (res.status !== 'ERROR' && curCostPct >= 30 && curCostPct <= 70) {
+      const cx = xOf(curCostPct);
+      svg += `<line x1="${cx}" y1="${padT}" x2="${cx}" y2="${H - padB}" stroke="#D97706" stroke-width="2.5"/>`;
+      svg += `<circle cx="${cx}" cy="${padT}" r="5" fill="#D97706"/>`;
+      svg += `<text x="${cx}" y="${H - 2}" text-anchor="middle" font-size="9.5" font-weight="800" fill="#B45309">ตอนนี้ ${curCostPct.toFixed(0)}%</text>`;
+    }
+    svg += `</svg>`;
+    wrap.innerHTML = svg;
+
+    document.getElementById('sensTbody').innerHTML = [30, 40, 50, 60, 70].map(cw => {
+      const p = pts.find(x => x.cw === cw);
+      const cls = p.win === 'A' ? 'p-a' : (p.win === 'B' ? 'p-b' : 'p-c');
+      return `<tr>
+        <td><strong>${cw}%</strong></td>
+        <td class="num-r">${fmt2(p.A)}</td>
+        <td class="num-r">${fmt2(p.B)}</td>
+        <td class="num-r">${fmt2(p.C)}</td>
+        <td><span class="pill ${cls}">Supplier ${p.win}</span></td>
+      </tr>`;
+    }).join('');
+
+    const callout = document.getElementById('sensCallout');
+    if (shifts.length) {
+      const jumpBtns = [Math.max(30, shifts[0].cw - 1), ...shifts.map(s => s.cw)]
+        .filter((v, i, arr) => arr.indexOf(v) === i && v >= 30 && v <= 70)
+        .map(cw => {
+          const pt = pts.find(x => x.cw === cw);
+          return `<button type="button" class="btn-jump" data-jump-cost="${cw}">ลองตั้ง Cost ${cw}% (${pt.win})</button>`;
+        }).join('');
+      callout.innerHTML = `<strong>จุดเปลี่ยนอันดับ (ไม่กรองข้อบังคับ):</strong><br>` +
+        shifts.map(s => `• ที่ Cost = <strong>${s.cw}%</strong>: อันดับ 1 เปลี่ยนจาก ${s.from} → <strong>Supplier ${s.to}</strong> (${fmt2(s.pt[s.to])})`).join('<br>') +
+        `<div class="quick-jumps">${jumpBtns}</div>`;
+      callout.querySelectorAll('button[data-jump-cost]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const cw = parseInt(btn.dataset.jumpCost, 10);
+          const rem = 100 - cw;
+          state.w.cost = cw;
+          state.w.quality = Math.round(rem * ratio.quality * 100) / 100;
+          state.w.delivery = Math.round(rem * ratio.delivery * 100) / 100;
+          state.w.reliability = Math.round(rem * ratio.reliability * 100) / 100;
+          state.w.service = Math.max(0, Math.round((rem - (state.w.quality + state.w.delivery + state.w.reliability)) * 100) / 100);
+          state.activePreset = null;
+          syncInputsFromState();
+          render();
+          toast(`ตั้งน้ำหนัก Cost = ${cw}% เพื่อดูจุดเปลี่ยนอันดับ`);
+        });
+      });
+      document.getElementById('cvSensNote').textContent = shifts.map(s => `Cost ${s.cw}%→${s.to}`).join(', ');
+    } else {
+      const only = pts[0].win;
+      callout.innerHTML = `<strong>ช่วง Cost 30%–70%:</strong> Supplier ${only} ชนะต่อเนื่องทุกจุด`;
+      document.getElementById('cvSensNote').textContent = `ช่วง 30%–70% ผู้ชนะคือ ${only} ตลอด`;
+    }
+  }
+
+  function renderScenarioLog() {
+    const allLogs = [...STANDARD_LOGS, ...state.customLogs];
+    const tbody = document.getElementById('logTbody');
+    tbody.innerHTML = allLogs.map((lg, idx) => {
+      const r = evaluateModel(lg.w, lg.qty, lg.budget, lg.minQ, lg.minD, lg.suppliers);
+      const wStr = `${Math.round(lg.w.cost)}/${Math.round(lg.w.quality)}/${Math.round(lg.w.delivery)}/${Math.round(lg.w.reliability)}/${Math.round(lg.w.service)}`;
+      const winTxt = r.status === 'ERROR' ? 'ผิดพลาด' : (r.winners.length ? r.winners.map(x => 'Supplier ' + x).join(', ') : 'ไม่มีรายผ่าน');
+      const winCls = !r.winners.length ? 'p-fail' : (r.winners.length === 1 ? 'p-' + r.winners[0].toLowerCase() : 'p-pass');
+      const cellSc = k => {
+        const it = r.out[k];
+        return it.feasible
+          ? `<strong>${fmt2(it.score)}</strong>`
+          : `<span style="color:var(--fail);font-weight:700;">${fmt2(it.score)}</span> <span class="pill p-fail" style="font-size:0.65rem;padding:1px 5px;">ตก</span>`;
+      };
+      return `<tr>
+        <td><strong>${esc(lg.label)}</strong></td>
+        <td>${lg.qty} กก.</td>
+        <td class="num-r">฿${fmtInt(lg.budget)}</td>
+        <td>${lg.minQ}% / ${lg.minD}%</td>
+        <td style="font-variant-numeric:tabular-nums;">${wStr}</td>
+        <td>${cellSc('A')}</td>
+        <td>${cellSc('B')}</td>
+        <td>${cellSc('C')}</td>
+        <td><span class="pill ${winCls}">${esc(winTxt)}</span></td>
+        <td><button type="button" class="btn-load" data-load-idx="${idx}">โหลด</button></td>
+      </tr>`;
+    }).join('');
+    tbody.querySelectorAll('button[data-load-idx]').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const lg = allLogs[parseInt(btn.dataset.loadIdx, 10)];
+        state.qty = lg.qty; state.budget = lg.budget; state.minQ = lg.minQ; state.minD = lg.minD;
+        state.w = { ...lg.w };
+        state.suppliers = JSON.parse(JSON.stringify(lg.suppliers));
+        state.activePreset = lg.isStd ? lg.presetKey : null;
+        syncInputsFromState();
+        render();
+        toast(`โหลด "${lg.label}" เรียบร้อย`);
+      });
+    });
+  }
+
+  function render() {
+    const res = evaluateModel(state.w, state.qty, state.budget, state.minQ, state.minD, state.suppliers);
+
+    document.querySelectorAll('.sc-card').forEach(b => b.classList.toggle('active', b.dataset.preset === state.activePreset));
+    updateScenarioBadges();
+
+    document.getElementById('subBudgetFmt').textContent = isNaN(state.budget) ? 'กรุณากรอกตัวเลข' : `ไม่เกิน ฿${fmtInt(state.budget)}`;
+
+    [['C','cost'], ['Q','quality'], ['D','delivery'], ['R','reliability'], ['S','service']].forEach(([shortK, ck]) => {
+      const pct = res.wn[ck] * 100;
+      document.getElementById('pctW' + shortK).textContent = pct.toFixed(1) + '%';
+      document.getElementById('seg' + shortK).style.width = Math.max(0, pct) + '%';
+    });
+
+    const sumPill = document.getElementById('sumPill');
+    const sumTxt = document.getElementById('sumTxt');
+    if (res.status === 'ERROR' || isNaN(res.rawSum) || res.rawSum <= 0) {
+      sumPill.className = 'sum-banner sum-err';
+      sumTxt.textContent = isNaN(res.rawSum) ? 'มีช่องว่าง (ERROR)' : `${res.rawSum} (ERROR: ต้อง > 0)`;
+    } else if (Math.abs(res.rawSum - 100) < 1e-4) {
+      sumPill.className = 'sum-banner sum-ok';
+      sumTxt.textContent = '100 ✓ (ครบ 100%)';
+    } else {
+      sumPill.className = 'sum-banner sum-warn';
+      sumTxt.textContent = `${Number(res.rawSum.toFixed(2))} ⚠ (หารสัดส่วนให้)`;
+    }
+
+    const hero = document.getElementById('heroBox');
+    const heroTag = document.getElementById('heroTag');
+    const inputChip = document.getElementById('inputChip');
+    const heroWinner = document.getElementById('heroWinner');
+    const heroReason = document.getElementById('heroReason');
+    const heroAlertWrap = document.getElementById('heroAlertWrap');
+    const kpiScore = document.getElementById('kpiScore');
+    const kpiFeas = document.getElementById('kpiFeas');
+    const kpiCost = document.getElementById('kpiCost');
+    const kpiQtySub = document.getElementById('kpiQtySub');
+
+    kpiQtySub.textContent = isNaN(state.qty) ? '—' : `สำหรับ ${fmtInt(state.qty)} กก.`;
+    inputChip.textContent = res.status === 'OK' ? '✓ Input Check: OK' : (res.status === 'WARN' ? '⚠ Input Check: น้ำหนัก ≠ 100' : '✗ Input Check: ERROR');
+    inputChip.className = 'input-status-chip' + (res.status === 'WARN' ? ' warn' : (res.status === 'ERROR' ? ' err' : ''));
+    heroAlertWrap.innerHTML = '';
+
+    if (res.status === 'ERROR') {
+      hero.className = 'hero is-error';
+      heroTag.textContent = '✗ พบข้อผิดพลาดข้อมูลนำเข้า';
+      heroWinner.textContent = 'กรุณาตรวจสอบช่องสีฟ้า';
+      heroReason.textContent = 'ปริมาณสั่งซื้อ/ราคา ต้อง > 0 • งบ/น้ำหนัก ต้อง ≥ 0 • % ต้องอยู่ 0–100 • คะแนนต้องอยู่ 0–10';
+      kpiScore.textContent = '—'; kpiScore.className = 'k-val c-red';
+      kpiFeas.textContent = '—'; kpiFeas.className = 'k-val c-red';
+      kpiCost.textContent = '—';
+    } else if (res.winners.length === 0) {
+      hero.className = 'hero no-winner';
+      heroTag.textContent = '✗ ไม่ผ่านข้อบังคับทุกราย';
+      heroWinner.textContent = 'ไม่มีรายที่ผ่านข้อบังคับ';
+      const closest = ['A','B','C'].map(k => res.out[k]).sort((a,b) => b.score - a.score)[0];
+      heroReason.textContent = `ไม่มีผู้ขายรายใดผ่านเกณฑ์ (งบ ≤ ฿${fmtInt(state.budget)}, ความสด ≥ ${state.minQ}%, ส่งตรงเวลา ≥ ${state.minD}%) ควรผ่อนเงื่อนไขหรือหาผู้ขายเพิ่ม`;
+      heroAlertWrap.innerHTML = `<span class="hero-alert">💡 รายที่คะแนนสูงสุดคือ ${closest.name} (${fmt2(closest.score)}) — ตกเพราะ: ${esc(closest.reason)}</span>`;
+      kpiScore.textContent = '—'; kpiScore.className = 'k-val c-red';
+      kpiFeas.textContent = `0 / 3`; kpiFeas.className = 'k-val c-red';
+      kpiCost.textContent = '—';
+    } else {
+      const wList = res.winners.map(k => res.out[k]);
+      const w0 = wList[0];
+      hero.className = 'hero' + (wList.length === 1 ? ' is-sup-' + w0.key.toLowerCase() : '');
+      heroTag.textContent = wList.length > 1 ? '★ อันดับ 1 ร่วม — แนะนำ' : '★ อันดับ 1 — แนะนำให้เลือก';
+      heroWinner.textContent = wList.map(x => x.name).join(' & ');
+      heroReason.textContent = `ผ่านทุกข้อบังคับ • ความสด ${w0.data.quality}% • ส่งตรงเวลา ${w0.data.delivery}% • ราคา ฿${fmtInt(w0.data.cost)}/กก.`;
+      const knockedOut = ['A','B','C'].map(k => res.out[k]).filter(x => !x.feasible && x.score > w0.score);
+      if (knockedOut.length) {
+        const ko = knockedOut[0];
+        heroAlertWrap.innerHTML = `<span class="hero-alert">⚠ หมายเหตุ: ${ko.name} คะแนนสูงกว่า (${fmt2(ko.score)}) แต่ถูกคัดออกเพราะ: ${esc(ko.reason)}</span>`;
+      }
+      const scClr = w0.key === 'A' ? 'c-blue' : (w0.key === 'C' ? 'c-purple' : 'c-green');
+      kpiScore.textContent = fmt2(w0.score);
+      kpiScore.className = 'k-val ' + scClr;
+      kpiFeas.textContent = `${res.feasCount} / 3`;
+      kpiFeas.className = 'k-val';
+      kpiCost.textContent = '฿' + fmtInt(w0.totalCost);
+    }
+
+    document.getElementById('thBudget').innerHTML = `ผ่านงบ?<small>≤ ฿${isNaN(state.budget)?'-':fmtInt(state.budget)}</small>`;
+    document.getElementById('thQual').innerHTML = `ความสด (Q)<small>≥ ${isNaN(state.minQ)?'-':state.minQ}%</small>`;
+    document.getElementById('thDeliv').innerHTML = `ส่งตรงเวลา (D)<small>≥ ${isNaN(state.minD)?'-':state.minD}%</small>`;
+
+    renderRankChart(res);
+    renderStackChart(res);
+
+    document.getElementById('summaryTbody').innerHTML = ['A','B','C'].map(k => {
+      const it = res.out[k];
+      const trCls = res.status === 'ERROR' ? '' : (!it.feasible ? 'row-fail' : (it.rank === 1 ? 'row-winner' : ''));
+      const rankHtml = it.rank === 1
+        ? '<span class="pill p-rank1">★ #1</span>'
+        : (it.rank ? `<span class="pill p-rank">#${it.rank}</span>` : '<span style="color:var(--muted);font-size:0.78rem;font-weight:700;">—</span>');
+      const reasonTxt = res.status === 'ERROR' ? 'ตรวจข้อมูล' : (it.rank === 1 ? 'ผ่านทุกข้อ — แนะนำสูงสุด' : it.reason);
+      return `<tr class="${trCls}">
+        <td>
+          <div class="sup-cell">
+            <span class="sup-avatar" style="background:${it.data.color};">${k}</span>
+            <div>
+              <div class="sup-name-txt">${esc(it.name)}</div>
+              <div class="sup-sub-txt">${esc(it.data.label)}</div>
+            </div>
+          </div>
+        </td>
+        <td><span class="num-main">฿${fmtInt(it.totalCost)}</span><span class="num-sub">฿${fmtInt(it.data.cost)} / กก.</span></td>
+        <td><span class="pill ${it.passBudget?'p-pass':'p-fail'}">${it.passBudget?'✓ ผ่าน':'✗ เกินงบ'}</span></td>
+        <td><span class="num-main">${it.data.quality}%</span><br><span class="pill ${it.passQ?'p-pass':'p-fail'}" style="margin-top:3px;">${it.passQ?'✓ ผ่าน':'✗ ต่ำกว่า'}</span></td>
+        <td><span class="num-main">${it.data.delivery}%</span><br><span class="pill ${it.passD?'p-pass':'p-fail'}" style="margin-top:3px;">${it.passD?'✓ ผ่าน':'✗ ส่งช้า'}</span></td>
+        <td>
+          <span class="num-main" style="font-size:1.02rem;color:${!it.feasible && res.status!=='ERROR'?'var(--fail)':it.data.color};">${fmt2(it.score)}</span>
+          <div class="score-bar-mini"><div style="width:${Math.max(0,Math.min(100,it.score))}%;background:${!it.feasible && res.status!=='ERROR'?'#FCA5A5':it.data.color};"></div></div>
+        </td>
+        <td><span class="pill ${res.status==='ERROR'?'p-warn':(it.feasible?'p-pass':'p-fail')}">${res.status==='ERROR'?'Invalid':(it.feasible?'✓ Yes':'✗ No')}</span></td>
+        <td>${rankHtml}</td>
+        <td style="font-size:0.8rem;font-weight:${it.rank===1 || !it.feasible ? '700' : '500'};color:${!it.feasible && res.status!=='ERROR' ? 'var(--fail-dk)' : (it.rank===1 ? 'var(--win-dk)' : 'var(--text-2)')};">${esc(reasonTxt)}</td>
+      </tr>`;
+    }).join('');
+
+    document.getElementById('normTbody').innerHTML = CRITERIA.map(c => {
+      const mx = Math.max(res.out.A.norm[c.key], res.out.B.norm[c.key], res.out.C.norm[c.key]);
+      return `<tr>
+        <td><i class="c-dot" style="background:${c.color};width:8px;height:8px;margin-right:5px;"></i>${c.th}</td>
+        <td style="font-size:0.76rem;color:var(--muted);">${c.formula}</td>
+        ${['A','B','C'].map(k => {
+          const val = res.out[k].norm[c.key];
+          return `<td class="num-r ${val >= mx - 1e-6 && val > 0 ? 'best-cell' : ''}">${fmt4(val)}</td>`;
+        }).join('')}
+      </tr>`;
+    }).join('');
+
+    document.getElementById('wrTbody').innerHTML = CRITERIA.map(c => `
+      <tr>
+        <td><i class="c-dot" style="background:${c.color};width:8px;height:8px;margin-right:5px;"></i>${c.th}</td>
+        <td><strong>${(res.wn[c.key]*100).toFixed(1)}%</strong></td>
+        <td class="num-r">${fmt4(res.out.A.wr[c.key])}</td>
+        <td class="num-r">${fmt4(res.out.B.wr[c.key])}</td>
+        <td class="num-r">${fmt4(res.out.C.wr[c.key])}</td>
+      </tr>
+    `).join('') + `
+      <tr style="background:#F1F5F9;font-weight:700;">
+        <td>รวมคะแนน S (0–1)</td>
+        <td>100.0%</td>
+        <td class="num-r">${fmt4(res.out.A.S)}</td>
+        <td class="num-r">${fmt4(res.out.B.S)}</td>
+        <td class="num-r">${fmt4(res.out.C.S)}</td>
+      </tr>
+      <tr style="background:#CCFBF1;font-weight:800;color:#0F766E;">
+        <td>คะแนนรวมเต็ม 100</td>
+        <td>× 100</td>
+        <td class="num-r">${fmt2(res.out.A.score)}</td>
+        <td class="num-r">${fmt2(res.out.B.score)}</td>
+        <td class="num-r">${fmt2(res.out.C.score)}</td>
+      </tr>
+    `;
+
+    renderSensitivity(res);
+    renderScenarioLog();
+
+    document.getElementById('cvDataBody').innerHTML = `<ul>
+      ${CRITERIA.map(c => `<li><strong>${c.short}:</strong> A ${state.suppliers.A[c.key]} / B ${state.suppliers.B[c.key]} / C ${state.suppliers.C[c.key]} ${c.unit}</li>`).join('')}
+    </ul>`;
+    document.getElementById('cvConstBody').innerHTML = `<ul>
+      <li>ปริมาณสั่งซื้อ: <strong>${isNaN(state.qty)?'-':fmtInt(state.qty)} กก.</strong></li>
+      <li>ต้นทุนรวมสูงสุด: <strong>≤ ฿${isNaN(state.budget)?'-':fmtInt(state.budget)}</strong></li>
+      <li>ความสดขั้นต่ำ: <strong>≥ ${isNaN(state.minQ)?'-':state.minQ}%</strong></li>
+      <li>ส่งตรงเวลาขั้นต่ำ: <strong>≥ ${isNaN(state.minD)?'-':state.minD}%</strong></li>
+    </ul><div class="cv-hi warn" style="background:#FFFBEB;border-color:#FCD34D;color:#92400E;">ตกข้อบังคับข้อเดียว = คัดออกทันที</div>`;
+    document.getElementById('cvWeightBody').innerHTML = `<ul>
+      ${CRITERIA.map(c => `<li><i class="c-dot" style="background:${c.color};width:8px;height:8px;margin-right:5px;"></i>${c.short}: <strong>${(res.wn[c.key]*100).toFixed(1)}%</strong></li>`).join('')}
+    </ul><div class="cv-hi">รวมน้ำหนักจริง = ${(Object.values(res.wn).reduce((a,b)=>a+b,0)*100).toFixed(1)}% (WSM)</div>`;
+    document.getElementById('cvRankBody').innerHTML = `<ul>
+      ${['A','B','C'].map(k => {
+        const it = res.out[k];
+        return `<li><strong>${it.name}:</strong> ${fmt2(it.score)} | ฿${fmtInt(it.totalCost)} | ${it.feasible ? `<span style="color:var(--win-dk);font-weight:800;">Rank #${it.rank}</span>` : `<span style="color:var(--fail);font-weight:800;">✗ ${esc(it.reason)}</span>`}</li>`;
+      }).join('')}
+    </ul><div class="cv-hi ${res.winners.length ? '' : 'warn'}">${res.winners.length ? '★ ผู้ชนะ: ' + res.winners.map(x => 'Supplier ' + x).join(', ') : '✗ ไม่มีรายที่ผ่านข้อบังคับ'}</div>`;
+  }
+
+  bindPair('rngQty', 'numQty', v => { state.qty = v; state.activePreset = null; render(); });
+  bindPair('rngBudget', 'numBudget', v => { state.budget = v; state.activePreset = null; render(); });
+  bindPair('rngMinQ', 'numMinQ', v => { state.minQ = v; state.activePreset = null; render(); });
+  bindPair('rngMinD', 'numMinD', v => { state.minD = v; state.activePreset = null; render(); });
+  bindPair('rngWC', 'numWC', v => { state.w.cost = v; state.activePreset = null; render(); });
+  bindPair('rngWQ', 'numWQ', v => { state.w.quality = v; state.activePreset = null; render(); });
+  bindPair('rngWD', 'numWD', v => { state.w.delivery = v; state.activePreset = null; render(); });
+  bindPair('rngWR', 'numWR', v => { state.w.reliability = v; state.activePreset = null; render(); });
+  bindPair('rngWS', 'numWS', v => { state.w.service = v; state.activePreset = null; render(); });
+
+  document.getElementById('chkFeasOnly').addEventListener('change', e => { state.feasOnly = e.target.checked; render(); });
+
+  document.querySelectorAll('.sc-card').forEach(btn => {
+    btn.addEventListener('click', () => {
+      const p = PRESETS[btn.dataset.preset];
+      state.qty = p.qty; state.budget = p.budget; state.minQ = p.minQ; state.minD = p.minD;
+      state.w = { ...p.w };
+      state.activePreset = btn.dataset.preset;
+      syncInputsFromState();
+      render();
+    });
+  });
+
+  document.getElementById('btnReset').addEventListener('click', () => {
+    const p = PRESETS.baseline;
+    state.qty = p.qty; state.budget = p.budget; state.minQ = p.minQ; state.minD = p.minD;
+    state.w = { ...p.w };
+    state.suppliers = JSON.parse(JSON.stringify(DEFAULT_SUPPLIERS));
+    state.activePreset = 'baseline';
+    state.feasOnly = false;
+    document.getElementById('chkFeasOnly').checked = false;
+    syncInputsFromState();
+    render();
+    toast('คืนค่าเริ่มต้น Baseline เรียบร้อย');
+  });
+
+  document.getElementById('btnPresent').addEventListener('click', e => {
+    document.body.classList.toggle('present-mode');
+    e.target.classList.toggle('active');
+    e.target.textContent = document.body.classList.contains('present-mode') ? 'ออกจากโหมดนำเสนอ' : 'ขยายโหมดนำเสนอ';
+  });
+
+  document.querySelectorAll('.tab-btn').forEach(btn => {
+    btn.addEventListener('click', () => {
+      document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+      document.querySelectorAll('.tab-panel').forEach(p => p.classList.remove('active'));
+      btn.classList.add('active');
+      document.getElementById('tab-' + btn.dataset.tab).classList.add('active');
+    });
+  });
+
+  document.getElementById('btnLogCurrent').addEventListener('click', () => {
+    const n = state.customLogs.length + 1;
+    state.customLogs.push({
+      isStd: false,
+      label: `ทดลองเอง #${n}`,
+      qty: state.qty, budget: state.budget, minQ: state.minQ, minD: state.minD,
+      w: { ...state.w },
+      suppliers: JSON.parse(JSON.stringify(state.suppliers))
+    });
+    renderScenarioLog();
+    toast(`บันทึก "ทดลองเอง #${n}" เรียบร้อย`);
+  });
+
+  document.getElementById('btnClearCustom').addEventListener('click', () => {
+    state.customLogs = [];
+    renderScenarioLog();
+    toast('ล้างแถวที่เพิ่มเองเรียบร้อย');
+  });
+
+  function buildLogRows() {
+    const allLogs = [...STANDARD_LOGS, ...state.customLogs];
+    const header = ['Scenario','Qty','Budget','MinQ','MinD','CostWt','QualWt','DelivWt','RelWt','SvcWt','ScoreA','FeasA','ScoreB','FeasB','ScoreC','FeasC','Winner'];
+    const rows = allLogs.map(lg => {
+      const r = evaluateModel(lg.w, lg.qty, lg.budget, lg.minQ, lg.minD, lg.suppliers);
+      return [
+        lg.label, lg.qty, lg.budget, lg.minQ, lg.minD,
+        lg.w.cost, lg.w.quality, lg.w.delivery, lg.w.reliability, lg.w.service,
+        fmt2(r.out.A.score), r.out.A.feasible?'Yes':'No',
+        fmt2(r.out.B.score), r.out.B.feasible?'Yes':'No',
+        fmt2(r.out.C.score), r.out.C.feasible?'Yes':'No',
+        r.winners.length ? r.winners.map(x=>'Supplier '+x).join('/') : 'None'
+      ];
+    });
+    return [header, ...rows];
+  }
+
+  document.getElementById('btnCopyTSV').addEventListener('click', () => {
+    const tsv = buildLogRows().map(r => r.join('\t')).join('\n');
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(tsv).then(() => toast('คัดลอกตาราง TSV แล้ว — วางใน Excel / Sheets ได้เลย'));
+    } else {
+      const ta = document.createElement('textarea');
+      ta.value = tsv; document.body.appendChild(ta); ta.select(); document.execCommand('copy'); document.body.removeChild(ta);
+      toast('คัดลอกตาราง TSV แล้ว');
+    }
+  });
+
+  document.getElementById('btnExportCSV').addEventListener('click', () => {
+    const csv = '\uFEFF' + buildLogRows().map(r => r.map(v => `"${String(v).replace(/"/g,'""')}"`).join(',')).join('\n');
+    const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(blob);
+    a.download = 'Sushiro_Scenario_Log.csv';
+    document.body.appendChild(a); a.click(); document.body.removeChild(a);
+    toast('ดาวน์โหลด Sushiro_Scenario_Log.csv แล้ว');
+  });
+
+  buildRawEditor();
+  render();
+})();
+</script>
+</body>
+</html>
